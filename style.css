@@ -328,3 +328,72 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
 }
 @media(max-width:400px){.hideSmall{display:none!important}#tools .raised{padding-inline:7px}#menu button{padding-inline:3px}#address .ico{display:none}#status>div{font-size:11px}}
 @media(prefers-contrast:more){:root{--ink:#000}.member small,.journal,.paper time,.pubList small,.result small{color:#000}}
+/* Research directory */
+.teamTitle{font-size:17px;padding:0 0 6px;border-bottom:2px solid #101575}
+.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+.profile{display:flex;align-items:center;gap:16px;padding:16px 0;border-bottom:1px dotted #9ba6be}
+.bio{flex:1;min-width:0}
+.bio h3{font-size:17px;margin-bottom:3px;display:flex;flex-wrap:wrap;column-gap:10px;align-items:baseline}
+.bio h3 small{font:13px Arial,"Malgun Gothic",sans-serif;color:#455370}
+.bio strong{display:block;font:bold 13px/1.6 var(--sm);color:#293865}
+.bio p{line-height:1.55;margin-top:4px;color:#31374a}
+.portrait{flex:none;width:93px;height:119px;padding:4px;box-shadow:var(--well);background:#f9fbff;border:1px solid #bdc4d4}
+.portrait img{width:100%;height:100%;image-rendering:auto;object-fit:contain;background:white}
+.portrait img.realPhoto{object-fit:cover;object-position:center 20%}
+button.portrait{cursor:zoom-in}
+button.portrait:hover{outline:2px solid #143aab}
+#photoDialog{padding:4px;border:0;max-width:90vw;max-height:94dvh;margin:auto}
+#photoDialog::backdrop{background:#00143ca8}
+#photoDialog header{background:linear-gradient(90deg,#000080,#087dc2);color:white;display:flex;align-items:center;justify-content:space-between;padding:4px 4px 4px 8px;font:bold 14px var(--sm)}
+#photoDialog button{width:28px;height:26px;display:grid;place-items:center}
+#photoFull{image-rendering:auto;max-height:78dvh;max-width:85vw;background:white;margin-top:3px}
+.pubFilters{position:sticky;top:-1px;z-index:1;background:white;padding:9px 0 11px;border-bottom:1px solid #8994ae}
+.subhead:has(+.pubFilters){margin-bottom:5px}
+.pubFilters select,.pubFilters button{height:34px}
+.pubFilters select{max-width:32%}
+.paperSummary{display:flex;align-items:center;gap:15px;margin-top:8px;font:13px/1.6 var(--sm);flex-wrap:wrap}
+.paperSummary span{margin-right:auto;color:#172349;font-weight:bold}
+.paperSummary a,.pubList a{color:#132f98}
+.paperYear{display:flex;align-items:center;gap:10px;color:#fff;background:linear-gradient(90deg,#0b237a,#2565af);font:bold 16px var(--sm);padding:6px 10px;margin-top:15px}
+.paperYear span,.paperYear small{font:12px var(--sm)}
+.pubList .paperYear small{margin:0 0 0 auto;color:#fff}
+.paperEntry{padding:16px 4px;border-bottom:1px dashed #a1abc1;word-break:normal}
+.paperEntry:hover{background:#f4f8ff}
+.paperTitle{display:flex;gap:9px;align-items:flex-start}
+.paperTitle .ico{margin-top:3px}
+.pubList a.articleTitle{display:inline;padding:0;border:none;color:#0c235f;font:700 16px/1.45 Arial,sans-serif}
+.paperMeta{margin-left:27px}
+.topicLine{margin:4px 0 7px;color:#283449;font:15px/1.5 var(--type);word-break:keep-all}
+.authors,.journalRef{color:#43516b;font:14px/1.48 Arial,sans-serif}
+.journalRef{color:#20273f;margin-top:2px}
+.sources{display:flex;column-gap:17px;row-gap:5px;flex-wrap:wrap;margin-top:7px}
+.pubList .sources a{font:13px/1.4 Arial,sans-serif;padding:0;display:inline;border:0;text-decoration:underline;color:#093b9c}
+.pubList a:hover{background:none;text-decoration:underline}
+#view.large :is(.bio p,.articleTitle,.topicLine,.authors,.journalRef,.sources a){font-size:18px}
+@container(max-width:830px){.profiles{grid-template-columns:1fr}.portrait{width:88px;height:111px}.profile{gap:14px;padding:13px 0}}
+@container(max-width:600px){
+ .paperSummary{gap:9px;font-size:12px}.paperSummary span{width:100%}
+ .pubFilters .row{flex-wrap:wrap;gap:5px}.pubFilters select{max-width:100%;flex:1}
+ .pubFilters input{order:-1;flex-basis:100%}
+ .paperMeta{margin:0}.paperTitle .ico{display:none}
+ .pubFilters{position:static}
+ .paperEntry{padding:14px 0}
+ .paperTitle .articleTitle{font-size:15px}
+ .portrait{width:78px;height:102px}.bio h3{font-size:16px}.bio p{font-size:14px}
+}
+@container(max-width:360px){.portrait{width:64px;height:88px}.profile{gap:10px}.bio h3{display:grid}}
+#task #tankButton{font:13px var(--sm);gap:7px;margin-left:auto;justify-content:center}
+#task .tray{margin-left:0}
+#task #tankButton:hover{background:#dceaff}
+#tankButton .ico{width:25px;height:25px}
+@media(max-width:640px){#tankButton span{display:none}#task #tankButton{min-width:37px;padding:1px 6px}#task #running{width:auto;max-width:41%;min-width:0}#task #start{padding:4px 7px}#task .tray .ico{display:none}#task{gap:4px}}
+#tank{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#042740;overflow:hidden;outline:0;cursor:pointer;touch-action:none}
+#tank::backdrop{background:#042740}
+#water{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+#tank .tankInfo{position:absolute;top:clamp(18px,4vmin,46px);left:clamp(18px,4vmin,46px);color:white;text-shadow:2px 2px #001533;font:clamp(12px,1.8vmin,20px)/1.45 var(--sm);pointer-events:none}
+.tankInfo img{width:clamp(94px,15vmin,162px);margin-bottom:8px}
+#tankExit{position:absolute;right:clamp(14px,3vmin,38px);top:clamp(14px,3vmin,38px);padding:5px 11px;font:14px var(--sm);color:#0b1649;min-height:32px}
+#tank[open] :is(.tankInfo,#tankExit){animation:tank-intro 5s 1s both}
+#tank[open] #tankExit:is(:focus-visible,:hover){opacity:1;animation:none}
+@keyframes tank-intro{0%,70%{opacity:1}100%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){#tank[open] :is(.tankInfo,#tankExit){animation:none}}

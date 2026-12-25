@@ -1,7 +1,7 @@
 const email='hwlee@kuh.ac.kr',view=$('#view'),win=$('#win'),pop=$('#pop');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-const pm=p=>'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/';
+const pm=p=>p.id?'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/':'https://doi.org/'+p.doi;
 papers.sort((a,b)=>b.date.localeCompare(a.date));
 all('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,+el.dataset.size||16));
 $('#icons').innerHTML=sections.map(id=>`<button class="shortcut" data-go="${id}">${icon(id)}<span>${names[id]}</span></button>`).join('');
@@ -20,28 +20,75 @@ function home(){
  ${papers.slice(0,3).map(p=>ext(pm(p),`${icon('page',16)}<span class="pt">${p.title}</span><span class="journal">${p.journal}</span><time>${p.date.slice(0,7)}<span class="day">${p.date.slice(7)}</span></time>`,'paper row')).join('')}
  </section>`
 }
+const portraits={
+ '이형우':['lee-hw.jpg','이형우 연구책임자 사진'],
+ '박진영':['park-jy.jpg','박진영 박사과정생 사진'],
+ '김나정':['kuh.png','건국대학교병원 로고']
+};
+const fishImage=['fish.png','물고기 그림'];
 function members(){
- const group=items=>items.map(([name,job,area,degree])=>`<div class="member"><div><strong>${name}</strong>${degree?'<br><small>'+degree+'</small>':''}</div><span>${job}</span><span>${area}</span></div>`).join('');
- return `${heading('members','Members')}<h2>현재 구성원</h2>${group(people)}<div class="hGroup"><h2>이전 구성원</h2></div>${group(alumni)}<p class="info">${ext(root+'members','학력 및 상세 이력 ↗')}</p>`
+ const group=items=>'<div class="profiles">'+items.map(([name,job,area,degree])=>{
+  const [src,alt]=portraits[name]||fishImage;
+  const hasPhoto=src.endsWith('.jpg');
+  const picture=`<img src="${src}" alt="${alt}" class="${hasPhoto?'realPhoto':'symbol'}" decoding="async">`;
+  return `<article class="profile">${hasPhoto?`<button class="portrait" data-portrait="${name}" aria-label="${name} 사진 크게 보기" title="사진 크게 보기">${picture}</button>`:`<div class="portrait">${picture}</div>`}
+  <div class="bio"><h3>${name} ${degree?'<small>'+degree+'</small>':''}</h3><strong>${job}</strong><p>${area}</p></div></article>`
+ }).join('')+'</div>';
+ return `${heading('members','Members')}<h2 class="teamTitle">현재 구성원</h2>${group(people)}<div class="hGroup"><h2>이전 구성원</h2></div>${group(alumni)}<p class="info">${ext(root+'members','학력 및 상세 이력 ↗')}</p>`
 }
+function showPortrait(name){
+ const [src,alt]=portraits[name],box=$('#photoDialog');
+ $('#photoLabel').textContent=name;
+ $('#photoFull').alt=alt;$('#photoFull').src=src;
+ box.showModal();
+}
+$('#photoDialog').addEventListener('click',e=>{if(e.target===$('#photoDialog')||e.target.closest('button'))$('#photoDialog').close()});
+
+
 function research(sub){
  const [id,ko,en,q,body]=topics.find(a=>a[0]===sub)||topics[0];
  return `${heading('research','Research')}<p class="lead">세 가지 접근법으로 퇴행성 망막 질환의 새로운 치료법을 찾습니다.</p>${choices(id)}<section class="detail"><h2>${q}</h2><p>${body}</p>${ext(root+'research',ko+' 연구 소개 원문 ↗')}</section><div><a href="#publication">논문 목록 열기 »</a></div>`
 }
 function pubItem(p){
- return ext(pm(p),`${icon('page',19)}<div><b>${p.title}</b><span class="eng" lang="en">${p.eng}</span><small>${p.author} · ${p.journal} · ${p.date} · PMID ${p.id}</small></div><aside>PubMed ↗</aside>`,'pubrow')
+ const doiUrl='https://doi.org/'+p.doi;
+ const english=p.eng===p.eng.toUpperCase()?p.eng.slice(0,1)+p.eng.slice(1).toLowerCase().replace(/anti-vegf/g,'anti-VEGF'):p.eng;
+ return `<article class="paperEntry">
+  <div class="paperTitle">${icon('page',18)}${ext(pm(p),esc(english),'articleTitle')}</div>
+  <div class="paperMeta"><div class="topicLine">${esc(p.title)}</div>
+  <div class="authors" lang="en">${esc(p.author)}</div>
+  <div class="journalRef" lang="en">${esc(p.cite)}</div>
+  <div class="sources">${p.id?ext(pm(p),'PubMed '+p.id+' ↗'):''}${ext(doiUrl,'DOI '+esc(p.doi)+' ↗')}</div></div>
+ </article>`
 }
 const years=[...new Set(papers.map(p=>p.date.slice(0,4)))];
+const normalized=s=>s.toLowerCase().replace(/[\s·.,-]/g,'');
+function inPaper(p,query){
+ return normalized(Object.values(p).join(' ')).includes(query)
+}
 function publication(){
  return `${heading('publication','Publications',false)}
- <div class="row" style="flex-wrap:wrap;gap:14px"><select aria-label="논문 연도" id="year"><option value="">전체 연도</option>${years.map(y=>'<option>'+y+'</option>').join('')}</select>${ext(scholar,'Google Scholar ↗')}${ext(root+'publication','전체 논문 목록 ↗')}</div>
- <p class="info" id="pubInfo"></p><div class="pubList" id="pubs"></div>`
+ <div class="pubFilters">
+  <div class="row">
+   <select aria-label="논문 연도" id="year"><option value="">전체 연도</option><option value="lab">2022년 이후</option><option value="pre">연구실 설립 전</option>${years.map(y=>'<option value="'+y+'">'+y+'년</option>').join('')}</select>
+   <input id="paperQuery" aria-label="논문 검색" class="field" type="search" placeholder="제목, 저자, 학술지, DOI, PMID" autocomplete="off">
+   <button class="smallBtn raised" data-act="resetPapers">초기화</button>
+  </div>
+  <div class="paperSummary"><span id="pubInfo" role="status"></span>${ext(scholar,'Google Scholar ↗')}${ext(root+'publication','Google Sites ↗')}</div>
+ </div>
+ <div class="pubList" id="pubs"></div>`
 }
 function filterPapers(){
- const y=$('#year').value, data=papers.filter(p=>p.date.startsWith(y));
- $('#pubInfo').textContent=(y||[...new Set([years.at(-1),years[0]])].join('–'))+'년 논문 '+data.length+'편의 주제를 요약했습니다. 각 항목을 누르면 PubMed에서 원제를 볼 수 있습니다.';
- $('#pubs').innerHTML=data.map(pubItem).join('');
+ const y=$('#year').value,query=normalized($('#paperQuery').value.trim());
+ const data=papers.filter(p=>(!y||(y==='lab'?+p.date.slice(0,4)>=2022:y==='pre'?+p.date.slice(0,4)<2022:p.date.startsWith(y)))&&inPaper(p,query));
+ $('#pubInfo').textContent=y||query?'전체 '+papers.length+'편 중 '+data.length+'편':'전체 '+papers.length+'편';
+ $('#pubs').innerHTML=years.map(year=>{
+  const items=data.filter(p=>p.date.startsWith(year));
+  return items.length?`<section><h2 class="paperYear">${year}<span>${items.length}편</span>${+year<2022?'<small>연구실 설립 전</small>':''}</h2>${items.map(pubItem).join('')}</section>`:''
+ }).join('')||'<p class="info">조건에 맞는 논문이 없습니다. 연도를 바꾸거나 검색어를 줄여 보세요.</p>';
+ view.scrollTop=0;
 }
+
+
 function links(){
  return heading('link','Links',false)+useful.map(([text,url])=>ext(url,`${icon('link',24)}<div><b>${text} ↗</b><small>${new URL(url).hostname}</small></div>`,'result')).join('')
 }
@@ -52,7 +99,8 @@ function contact(){
 function help(){
  return `${heading('help','VITA LAB',false)}
  <section class="detail"><h2>연구실 둘러보기</h2><p>바탕화면 아이콘이나 왼쪽 아래 시작 버튼을 한 번 누르면 각 메뉴를 열 수 있습니다. 창을 닫았다면 시작 메뉴에서 원하는 항목을 다시 선택하세요.</p>
- <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed가 새 탭에서 열립니다.</p>
+ <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>
+ <h2>킬리피쉬 화면보호기</h2><p>아래 작업 표시줄에서 물고기를 누르면 수조가 열립니다. 화면을 누르거나 키를 눌러 돌아오세요. 90초 동안 사용하지 않으면 자동으로 실행됩니다. 보기 메뉴에서 자동 실행을 끌 수 있습니다. 기기의 동작 줄이기가 켜져 있으면 수동으로만 열립니다.</p>
  <h2>글자가 작게 보일 때</h2><p>보기 메뉴에서 큰 글씨를 선택하거나 창을 최대화하세요. 제목 표시줄을 두 번 눌러도 창 크기가 바뀝니다.</p>
  <p>${ext(root+'home','VITA LAB 홈페이지 ↗')} · ${ext('https://github.com/quiple/galmuri','글꼴 Galmuri © Lee Minseo (SIL OFL 1.1) ↗')}</p></section>`
 }
@@ -98,7 +146,7 @@ function render(){
  document.title=title+' | 건국대학교 의과대학';
  view.innerHTML=id==='home'?home():'<section class="sheet">'+pages[id](sub)+'</section>';
  openWin();view.scrollTop=0;
- if(id==='publication'){$('#year').onchange=filterPapers;filterPapers()}
+ if(id==='publication'){$('#year').onchange=filterPapers;$('#paperQuery').oninput=filterPapers;filterPapers()}
  if(id==='search'){$('#query').oninput=lookup;lookup();$('#query').focus()}else view.focus({preventScroll:true});
 }
 function go(target){
@@ -115,10 +163,11 @@ function menu(button){
  const key=button.dataset.menu;
  const item=(label,ico,action,isGo=false)=>`<button class="listItem" ${isGo?'data-go':'data-act'}="${action}">${icon(ico,key==='start'?26:18)}${label}</button>`;
  const nav=sections.map(id=>item(names[id],id,id,true)).join('');
- const extra=item('검색','search','search',true)+item('도움말','page','help',true);
+ const extra=item('킬리피쉬 화면보호기','fish','tank')+item('검색','search','search',true)+item('도움말','page','help',true);
+ const tankMenu=item('킬리피쉬 화면보호기','fish','tank')+item(quiet.matches?'자동 실행 중지 (동작 줄이기)':(autoAllowed?'자동 실행 끄기':'자동 실행 켜기 (90초)'),'tray','auto');
  const choices={start:nav+'<hr>'+extra,path:nav,go:nav,
  file:item('내 연구실','home','home',true)+item('검색','search','search',true)+'<hr>'+item('창 닫기','folder','close'),
- view:item(win.classList.contains('max')?'이전 크기로':'최대화','home','max')+item('최소화','folder','min')+'<hr>'+item(view.classList.contains('large')?'기본 글씨':'큰 글씨','page','size'),
+ view:item(win.classList.contains('max')?'이전 크기로':'최대화','home','max')+item('최소화','folder','min')+'<hr>'+item(view.classList.contains('large')?'기본 글씨':'큰 글씨','page','size')+'<hr>'+tankMenu,
  fav:ext(root+'home',icon('home',18)+'연구실 홈페이지 ↗','listItem')+ext(scholar,icon('publication',18)+'Google Scholar ↗','listItem')+item('관련 사이트','link','link',true),
  help:item('사용 방법','page','help',true)+item('연락처','contact','contact',true)};
  pop.innerHTML=choices[key];pop.classList.toggle('startpop',key==='start');pop.hidden=false;
@@ -128,6 +177,8 @@ function menu(button){
  if(button.matches(':focus-visible'))pop.querySelector('.listItem')?.focus();
 }
 const actions={
+ tank:()=>startTank(false),auto:toggleTank,
+ resetPapers:()=>{$('#year').value='';$('#paperQuery').value='';filterPapers()},
  min:()=>minimize(false),max:maximize,close:()=>minimize(true),
  task:()=>win.hidden?openWin():minimize(false),
  back:()=>{if(pos>0)go(trail[--pos])},next:()=>{if(pos<trail.length-1)go(trail[++pos])},
@@ -136,6 +187,7 @@ const actions={
 };
 document.addEventListener('click',event=>{
  const b=event.target.closest('button');
+ if(b?.dataset.portrait){hidePop();showPortrait(b.dataset.portrait);return}
  if(b?.dataset.menu){menu(b);return}
  const local=event.target.closest('a[href^="#"]');
  hidePop();
@@ -155,3 +207,70 @@ function clock(){const fmt=new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minut
 window.addEventListener('hashchange',()=>{hidePop();render()});
 window.addEventListener('resize',()=>{hidePop();if(!win.hidden)openWin()});
 clock();setInterval(clock,10000);render();
+
+
+// Page-local screensaver. Do not cover a focused input or a background tab.
+const tank=$('#tank'), quiet=matchMedia('(prefers-reduced-motion: reduce)');
+const idleLimit=90000;
+let lastInput=performance.now(),autoAllowed=true,entered=0,origin=null,saverTimer=null,wasIdle=false;
+try{autoAllowed=localStorage.getItem('vita-tank-auto')!=='off'}catch{}
+function scheduleTank(){
+ clearTimeout(saverTimer);
+ if(!autoAllowed||quiet.matches||tank.open||document.hidden||!window.VitaTank)return;
+ const delay=Math.max(0,idleLimit-(performance.now()-lastInput));
+ saverTimer=setTimeout(()=>{
+  if(document.hidden||!document.hasFocus()||document.activeElement?.matches('input,select,textarea,[contenteditable=true]')||$('#photoDialog').open||!pop.hidden){renew();return}
+  if(performance.now()-lastInput<idleLimit){scheduleTank();return}
+  startTank(true);
+ },delay+30);
+}
+function renew(){
+ lastInput=performance.now();
+ scheduleTank();
+}
+function startTank(auto=false){
+ if(tank.open||!window.VitaTank)return;
+ hidePop();clearTimeout(saverTimer);wasIdle=auto;origin=null;
+ tank.showModal();entered=performance.now();
+ window.VitaTank.start($('#water'));
+}
+function stopTank(){
+ if(!tank.open)return;
+ window.VitaTank.stop();tank.close();
+ if(location.hash==='#aquarium')history.replaceState(null,'',location.pathname+location.search+'#home');
+ renew();
+}
+function toggleTank(){
+ autoAllowed=!autoAllowed;
+ try{localStorage.setItem('vita-tank-auto',autoAllowed?'on':'off')}catch{}
+ renew();
+ $('#statusText').textContent=autoAllowed?(quiet.matches?'동작 줄이기 설정으로 자동 실행 중지':'화면보호기 자동 실행 켜짐'):'화면보호기 자동 실행 꺼짐';
+}
+tank.addEventListener('cancel',e=>{e.preventDefault();stopTank()});
+tank.addEventListener('click',e=>{e.stopPropagation();stopTank()});
+document.addEventListener('keydown',e=>{
+ if(tank.open){e.stopImmediatePropagation();e.preventDefault();stopTank();return}
+ renew();
+},true);
+document.addEventListener('pointermove',e=>{
+ if(!tank.open){lastInput=performance.now();return}
+ if(!wasIdle||e.pointerType!=='mouse'||performance.now()-entered<450)return;
+ if(!origin){origin=[e.clientX,e.clientY];return}
+ if(Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>14)stopTank()
+},{passive:true});
+for(const event of ['pointerdown','wheel','scroll','focusin','touchstart']){
+ document.addEventListener(event,()=>{if(!tank.open)lastInput=performance.now();else if(event==='wheel')stopTank()},{capture:true,passive:true});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&tank.open)stopTank();
+ if(!document.hidden)renew()
+});
+quiet.addEventListener?.('change',renew);
+window.addEventListener('focus',renew);
+window.addEventListener('pagehide',()=>{if(tank.open)stopTank()});
+function fromAddress(){
+ if(location.hash==='#aquarium')startTank(false);
+ else if(tank.open)stopTank();
+}
+window.addEventListener('hashchange',fromAddress);
+renew();fromAddress();
