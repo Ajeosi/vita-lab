@@ -2,7 +2,7 @@
 window.VitaTank = (() => {
   const {sin,cos,round,floor,sqrt,abs,min,max,PI}=Math, tau=PI*2;
   let canvas,ctx,W,H,im,pixels,back,front,frame,seed,grass,bubbles,shoal,dust;
-  let last,startTime,oldW,oldH;
+  let last,elapsed,oldW,oldH,banner,paused,observer;
   const rand=()=> (seed=seed*16807%2147483647)/2147483647;
   const mix=(a,b,p)=>a+(b-a)*p;
   const clamp=t=>max(0,min(1,t));
@@ -43,11 +43,13 @@ window.VitaTank = (() => {
   function pool(){
     const order=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],shafts=[];
     for(let i=0;i<9;i++)shafts.push([rand()*1.33,.008+rand()*.042,.5+rand()*1.4]);
+    if(banner)shafts.push([.70,.035,2.2],[.758,.009,1.9],[.818,.02,2.0],[.902,.012,1.2]);
     for(let y=0;y<H;y++){
       let v=y/H;
       for(let x=0;x<W;x++){
-        let q=x/W+v*.39*H/W,shade=max(0,1-v*1.31);
+        let q=x/W+v*(banner?.58:.39)*H/W,shade=max(0,1-v*1.31);
         let lum=8.9-7.4*v+1.2*cos(4*(q-.64))-.65*cos(9*(q-.2));
+        if(banner)lum+=.5-3*clamp((.71-x/W)*2.6);
         for(const [u,s,w] of shafts)lum+=shade*w*clamp(2-abs(q-u)/s);
         let level=lum+order[(x&3)+4*(y&3)]*.049;
         pt(x,y,water[max(0,min(12,floor(level)))]);
@@ -55,7 +57,8 @@ window.VitaTank = (() => {
     }
     for(let i=0;i<W*.56;i++){
       let x=rand()*W,y=rand()**2*H*.081;
-      run(x,y,x+1+rand()*12,water[7+floor(rand()*6)]);
+      let end=x+1+rand()*12,highlight=7+floor(rand()*6);
+      run(x,y,end,water[highlight-(banner?round(3*clamp((.7-x/W)*2.6)):0)]);
     }
     for(let tier=0;tier<2;tier++){
       for(let x=0;x<W;x++){
@@ -133,11 +136,11 @@ window.VitaTank = (() => {
     for(let side=0;side<2;side++){
       let sign=side?-1:1,edge=side?W:0;
       for(let n=0;n<12;n++){
-        let z=rand()*.42;
+        let z=rand()*(banner?.34:.42);
         tuft(edge+W*z*sign,H*.82,H*(.08+.6*(.42-z))*rand(),6,false,1);
       }
-      tuft(edge+sign*W*.016,H*.91,H*(side?.56:.7),14,false,1.3);
-      tuft(edge+sign*W*.11,H*.90,H*(side?.44:.34),8,false,1.7);
+      tuft(edge+sign*W*.016,H*.91,H*(side?(banner?.74:.56):.7),14,false,1.3);
+      tuft(edge+sign*W*.11,H*.90,H*(side?(banner?.26:.44):.34),8,false,1.7);
       for(let n=0;n<9;n++){
         let z=rand()*.28,r=(.26-z*.64)*min(W,H);
         boulder(edge+sign*W*z,H*(.86+.04*rand()),r*.53,r*(rand()*.7+.35),1);
@@ -153,7 +156,7 @@ window.VitaTank = (() => {
     for(let side=0;side<2;side++){
       let sign=side?-1:1,edge=side?W:0;
       tuft(edge+sign*W*.037,H*.96,H*(side?.36:.28),9,true,2.7);
-      tuft(edge+sign*W*.19,H*.96,H*(side?.22:.19),7,true,2.2);
+      tuft(edge+sign*W*.19,H*.96,H*(side?(banner?.16:.22):.19),7,true,2.2);
       for(let n=0;n<11;n++){
         let z=.32-n*.031;
         let r=(.056+rand()*.18)*(1-z*2)*min(W,H);
@@ -175,6 +178,22 @@ window.VitaTank = (() => {
     let x=round(W*.5+dist*sn),y=round(H*(base+.038*sin(2.15*a+phase)+.009*sin(1.37*t+phase)));
     let speed=abs(cs),beat=t*(9.7+1.3/s)+phase+1.4*sin(t*1.7+phase);
     let roll=.046*cos(2.15*a+phase)+.025*cos(t*1.37+phase);
+    if(banner){
+      // The large male holds position against the current. The smaller
+      // fish turn in shallow, separate arcs above and below its path.
+      if(f.hero){
+        thetaView=-cos(.145+.110*sin(t*.66+.8));
+        speed=.69+.16*sin(.71*t+.2);
+        x=round(W*(.743+f.span*sin(t*.47+.38)+.008*sin(t*1.22+.4)));
+        y=round(H*(base+.017*sin(t*.84+.5)+.005*sin(t*1.81)));
+        roll=.025+.036*sin(t*1.12);
+        beat=7.6*t+.75*sin(1.37*t)+.4;
+      }else{
+        x=round(W*(f.mid+f.span*sn));
+        y=round(H*(base+.012*sin(2.15*a+phase)+.004*sin(1.27*t+phase)));
+        beat*=.78;
+      }
+    }
     let hor=-thetaView,depth=sqrt(1-hor*hor);
     let pos=[],ht=[];
     for(let i=0;i<=90;i++){
@@ -252,6 +271,7 @@ window.VitaTank = (() => {
     }
     let iris=max(1.55,s*3.45),ex=pos[9]+s*5.3*depth,ey=ht[9]-2.45*s;
     function eye(u){
+      if(banner){u=round(u);ey=round(ey);iris=max(1.7,round(iris)+.22)}
       disk(u,ey,iris*(1-depth*.44),iris,c[0]);
       disk(u,ey,iris*.75*(1-depth*.44),iris*.74,c[10]);
       disk(u,ey,iris*.53*(1-depth*.44),iris*.54,c[0]);
@@ -288,7 +308,7 @@ window.VitaTank = (() => {
     pixels.set(back);
     for(let j=0;j<42;j++){
       let x=(j*.79%1)*W+6*sin(t+j),y=H*(.014+.053*(j*.443%1))+sin(t*1.7+j);
-      run(x,y,x+3+3*cos(t+j),foam[2]);
+      run(x,y,x+3+3*cos(t+j),foam[banner&&x<W*.5?0:2]);
     }
     for(let d of dust){
       let p=(d.q+t*d.v)%1;
@@ -302,14 +322,26 @@ window.VitaTank = (() => {
   }
   function resize(){
     let w=oldW=canvas.clientWidth||window.innerWidth,h=oldH=canvas.clientHeight||window.innerHeight;
-    let px=max(1,min(w,h)/252,max(w,h)/554);
+    let px=banner?max(1,w/524,h/220):max(1,min(w,h)/252,max(w,h)/554);
     W=canvas.width=max(1,round(w/px));H=canvas.height=max(1,round(h/px));
     im=ctx.createImageData(W,H);pixels=new Uint32Array(im.data.buffer);
     seed=178491;grass=[];bubbles=[];dust=[];shoal=[];
     pool();bed();
     for(let i=0;i<W*.26;i++)dust.push({x:W*rand(),q:rand(),v:.013*rand()+.004});
-    for(let [x,y,r] of [[.13,.81,2.5],[.79,.86,3.1],[.34,.91,1.25],[.95,.69,1.6]]){
-      for(let i=0;i<7;i++)bubbles.push({x:W*x+rand()*6,y:H*y,phase:rand(),r:r*(.33+.73*rand()),rate:rand()*.075+.066});
+    const streams=banner?[[.02,.89,1.6],[.544,.94,1.9],[.87,.91,2.9],[.968,.84,1.5]]:
+      [[.13,.81,2.5],[.79,.86,3.1],[.34,.91,1.25],[.95,.69,1.6]];
+    for(let [x,y,r] of streams){
+      for(let i=0;i<(banner?5:7);i++)bubbles.push({x:W*x+rand()*6,y:H*y,phase:rand(),r:r*(.33+.73*rand()),rate:rand()*.075+.066});
+    }
+    if(banner){
+      const narrow=clamp((4.5-W/H)/2.38),length=min(H*.958,W*(.172+.108*narrow));
+      const cast=(hue,fog)=>dye[hue].map(c=>haze(c,fog));
+      shoal=[
+        {size:length*.44/88,theta:.54,base:.155+.028*narrow,phase:1.14,rate:.34,colors:cast(2,.22),mid:.856-.026*narrow,span:.058-.016*narrow},
+        {size:length*.50/88,theta:3.61,base:.744-.025*narrow,phase:2.4,rate:.31,colors:cast(1,.12),mid:.608+.02*narrow,span:.052-.02*narrow},
+        {size:length/88,theta:PI,base:.446,phase:0,rate:.22,colors:fish,hero:true,span:.039-.016*narrow}
+      ];
+      return;
     }
     let wide=W/H>1.12,scale=min(1.15,W/304,H/211);
     const school=wide?[
@@ -323,22 +355,47 @@ window.VitaTank = (() => {
       rate:r,colors:dye[hue].map(c=>haze(c,max(0,(1-s)*.53)))}));
   }
   function tick(now){
-    if(!canvas)return;
+    if(!canvas||paused)return;
     if(now-last>=1000/30-1){
-      if(canvas.clientWidth!==oldW||canvas.clientHeight!==oldH)resize();
-      paint((now-startTime)/1000);last=now;
+      if(!observer&&canvas.clientWidth&&canvas.clientHeight&&(canvas.clientWidth!==oldW||canvas.clientHeight!==oldH))resize();
+      elapsed+=min(.1,(now-last)/1000);
+      paint(elapsed);last=now;
     }
     frame=requestAnimationFrame(tick);
   }
+  function pause(value=true){
+    if(!canvas||paused===!!value)return;
+    paused=!!value;
+    if(paused){
+      if(frame!=null)cancelAnimationFrame(frame);
+      frame=null;
+    }else{
+      last=performance.now();
+      frame=requestAnimationFrame(tick);
+    }
+  }
   function stop(){
-    if(frame)cancelAnimationFrame(frame);
+    if(frame!=null)cancelAnimationFrame(frame);
+    if(observer)observer.disconnect();
+    observer=null;
     frame=canvas=ctx=im=pixels=front=back=grass=shoal=dust=bubbles=null;
   }
-  function start(target){
-    stop();canvas=target;ctx=canvas.getContext('2d',{alpha:false});
+  function start(target,options={}){
+    stop();banner=!!options.banner;paused=!!options.paused;
+    canvas=target;ctx=canvas.getContext('2d',{alpha:false});
     canvas.style.imageRendering='pixelated';
-    resize();startTime=last=performance.now();paint(0);
-    frame=requestAnimationFrame(tick);
+    elapsed=0;
+    resize();paint(0);
+    if(typeof ResizeObserver==='function'){
+      observer=new ResizeObserver(()=>{
+        if(canvas!==target||!canvas.clientWidth||!canvas.clientHeight)return;
+        if(canvas.clientWidth===oldW&&canvas.clientHeight===oldH)return;
+        resize();paint(elapsed);
+      });
+      observer.observe(target);
+    }
+    last=performance.now();
+    if(!paused)frame=requestAnimationFrame(tick);
   }
-  return {start,stop};
+  return {start,pause,stop};
 })();

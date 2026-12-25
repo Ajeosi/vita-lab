@@ -12,34 +12,30 @@ function choices(sel=''){
  return `<div class="choices">${topics.map(([id,ko,en])=>`<button class="choice row" data-go="research/${id}" ${sel===id?'aria-current="page"':''}>${icon(id,40)}<span><strong>${ko}</strong><small lang="en">${en}</small></span></button>`).join('')}</div>`;
 }
 function home(){
- return `<div class="hero"><img alt="VITA LAB" class="word" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAAAiCAYAAAAZMJhSAAACMElEQVR42u2cQU7EMAxFu2XDoWDBiTgWN+EMcAsWsOhoFkjVqG7s+P80SX8kSyCR73znTZm4apen59fVG8vDiMwdPVDel8rRIgfaW8v9gBVLUAvqrqG2hmfRnrmowdBkePfqREFj5kB7Y+69oAYVce+KEdWphY8NNcMbc+8P/QpqQS2oBXWbf6EnQd1bvar8lhK/vX9VQ72dixoMTU8u1Iep9qqd2Sf01TnqTVALakE9CtQvn7+7YQ3r7z2aGX0rV0YH8ZWBCTXbW/PaCWpBPSLUh35bQX2P+++PcTTXipJmVn8vV0ZnVKhR3hj6glpQC2oW1JFDhGeuJ1D6bI+9Qo3w1rx2glpQC+oO5qI3jKUzE9Q9tHOtQ/xpn9YrQK0rtaAW1II6fDNs7xBvGmP0Hq8ANeqOZY9Qs+/80vvUglpQjwS1647itueL7D0KakHdvMcvqAX11FC36j2i+r+CGtPXPxNqap9aUAvqaaAuHRq//9ZiHB0O/3/26HgiCrWlE4Xa492K7BrYdWR7Q625qnaCWlBPC/X20OhNYB0OZ4fac9gZFWqUt+6g/vhZi+GB2qPjiSjUR2tG6ZQiuwZ2HdneUGt23yYvHRq9UJcek0cZQ8KI1rGiR6g90KG8CWpBLagrvhGEGvPRZ/kyOtlckbwtdFBrYNeR7Q25ZkEtqKeDOvWmq8hzgB7zXp1Mrmhetg5qDew6sr2x1iyoBfVUUF/yHcU96CDfKT3L+7lb7P0NPftTk8JG3lUAAAAASUVORK5CYII="><p lang="en">Visual Innovation and Therapeutic Applications Lab</p></div>
+ return `${banner()}
  <section class="sheet landing"><div class="intro"><h1>시각혁신 연구실</h1><span>건국대학교 의과대학</span></div>
  <p class="lead">나이관련황반변성과 유전망막질환으로 저하된 시각 기능을 회복할 방법을 연구합니다.</p>
  ${choices()}
  <div class="hGroup"><h2 class="row">${icon('publication',23)}최근 논문 주제</h2><a href="#publication">논문 목록 »</a></div>
- ${papers.slice(0,3).map(p=>ext(pm(p),`${icon('page',16)}<span class="pt">${p.title}</span><span class="journal">${p.journal}</span><time>${p.date.slice(0,7)}<span class="day">${p.date.slice(7)}</span></time>`,'paper row')).join('')}
+ ${papers.slice(0,3).map(p=>ext(pm(p),`${icon('page',16)}<span class="pt">${esc(p.title)}</span><span class="journal">${esc(p.journal)}</span><time>${esc(p.date.slice(0,7))}<span class="day">${esc(p.date.slice(7))}</span></time>`,'paper row')).join('')}
  </section>`
 }
-const portraits={
- '이형우':['lee-hw.jpg','이형우 연구책임자 사진'],
- '박진영':['park-jy.jpg','박진영 박사과정생 사진'],
- '김나정':['kuh.png','건국대학교병원 로고']
-};
-const fishImage=['fish.png','물고기 그림'];
+const memberPhoto=m=>m.photo||'fish.png';
+const memberAlt=m=>!m.photo?'물고기 그림':m.photo==='kuh.png'?'건국대학교병원 로고':m.name+' '+m.role+' 사진';
 function members(){
- const group=items=>'<div class="profiles">'+items.map(([name,job,area,degree])=>{
-  const [src,alt]=portraits[name]||fishImage;
-  const hasPhoto=src.endsWith('.jpg');
-  const picture=`<img src="${src}" alt="${alt}" class="${hasPhoto?'realPhoto':'symbol'}" decoding="async">`;
-  return `<article class="profile">${hasPhoto?`<button class="portrait" data-portrait="${name}" aria-label="${name} 사진 크게 보기" title="사진 크게 보기">${picture}</button>`:`<div class="portrait">${picture}</div>`}
-  <div class="bio"><h3>${name} ${degree?'<small>'+degree+'</small>':''}</h3><strong>${job}</strong><p>${area}</p></div></article>`
+ const group=section=>'<div class="profiles">'+membersData.map((m,i)=>{
+  if(m.group!==section)return '';
+  const hasPhoto=m.photo&&m.photo!=='kuh.png';
+  const picture=`<img src="${esc(memberPhoto(m))}" alt="${esc(memberAlt(m))}" class="${hasPhoto?'realPhoto':'symbol'}" decoding="async">`;
+  return `<article class="profile">${hasPhoto?`<button class="portrait" data-portrait="${i}" aria-label="${esc(m.name)} 사진 크게 보기" title="사진 크게 보기">${picture}</button>`:`<div class="portrait">${picture}</div>`}
+  <div class="bio"><h3>${esc(m.name)} ${m.degree?'<small>'+esc(m.degree)+'</small>':''}</h3><strong>${esc(m.role)}</strong><p>${esc(m.area)}</p></div></article>`
  }).join('')+'</div>';
- return `${heading('members','Members')}<h2 class="teamTitle">현재 구성원</h2>${group(people)}<div class="hGroup"><h2>이전 구성원</h2></div>${group(alumni)}<p class="info">${ext(root+'members','학력 및 상세 이력 ↗')}</p>`
+ return `${heading('members','Members')}<h2 class="teamTitle">현재 구성원</h2>${group('현재 구성원')}<div class="hGroup"><h2>이전 구성원</h2></div>${group('이전 구성원')}<p class="info">${ext(root+'members','학력 및 상세 이력 ↗')}</p>`
 }
-function showPortrait(name){
- const [src,alt]=portraits[name],box=$('#photoDialog');
- $('#photoLabel').textContent=name;
- $('#photoFull').alt=alt;$('#photoFull').src=src;
+function showPortrait(index){
+ const m=membersData[index],box=$('#photoDialog');
+ $('#photoLabel').textContent=m.name;
+ $('#photoFull').alt=memberAlt(m);$('#photoFull').src=memberPhoto(m);
  box.showModal();
 }
 $('#photoDialog').addEventListener('click',e=>{if(e.target===$('#photoDialog')||e.target.closest('button'))$('#photoDialog').close()});
@@ -57,7 +53,7 @@ function pubItem(p){
   <div class="paperMeta"><div class="topicLine">${esc(p.title)}</div>
   <div class="authors" lang="en">${esc(p.author)}</div>
   <div class="journalRef" lang="en">${esc(p.cite)}</div>
-  <div class="sources">${p.id?ext(pm(p),'PubMed '+p.id+' ↗'):''}${ext(doiUrl,'DOI '+esc(p.doi)+' ↗')}</div></div>
+  <div class="sources">${p.id?ext(pm(p),'PubMed '+p.id+' ↗'):''}${p.doi?ext(doiUrl,'DOI '+esc(p.doi)+' ↗'):''}</div></div>
  </article>`
 }
 const years=[...new Set(papers.map(p=>p.date.slice(0,4)))];
@@ -100,7 +96,7 @@ function help(){
  return `${heading('help','VITA LAB',false)}
  <section class="detail"><h2>연구실 둘러보기</h2><p>바탕화면 아이콘이나 왼쪽 아래 시작 버튼을 한 번 누르면 각 메뉴를 열 수 있습니다. 창을 닫았다면 시작 메뉴에서 원하는 항목을 다시 선택하세요.</p>
  <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>
- <h2>킬리피쉬 화면보호기</h2><p>아래 작업 표시줄에서 물고기를 누르면 수조가 열립니다. 화면을 누르거나 키를 눌러 돌아오세요. 90초 동안 사용하지 않으면 자동으로 실행됩니다. 보기 메뉴에서 자동 실행을 끌 수 있습니다. 기기의 동작 줄이기가 켜져 있으면 수동으로만 열립니다.</p>
+ <h2>킬리피쉬 수조</h2><p>첫 화면 오른쪽 아래의 두 버튼으로 수조를 잠시 멈추거나 크게 볼 수 있습니다. 확대 화면에서 닫기 또는 Esc를 누르면 돌아옵니다. 기기의 동작 줄이기 설정을 켜면 재생 버튼을 누를 때까지 물고기가 멈춰 있습니다.</p>
  <h2>글자가 작게 보일 때</h2><p>보기 메뉴에서 큰 글씨를 선택하거나 창을 최대화하세요. 제목 표시줄을 두 번 눌러도 창 크기가 바뀝니다.</p>
  <p>${ext(root+'home','VITA LAB 홈페이지 ↗')} · ${ext('https://github.com/quiple/galmuri','글꼴 Galmuri © Lee Minseo (SIL OFL 1.1) ↗')}</p></section>`
 }
@@ -110,8 +106,8 @@ function search(){
 function lookup(){
  const norm=x=>x.toLowerCase().replace(/[\s·.,-]/g,''), key=norm($('#query').value);
  const terms=[['home','연구실 소개','시각혁신 연구실 · 건국대학교 의과대학 · VITA LAB · 망막 퇴행성 질환'],
- ...topics.map(([id,k,e,q,t])=>['research/'+id,k,e+' · '+q,t]),...[...people,...alumni].map(([n,j,t])=>['members',n,j+' · '+t]),['contact','연락처','이형우 · '+email+' · 서울특별시 광진구 능동로 120'],['link','관련 사이트',useful.map(a=>a[0]).join(' · ')]];
- const results=key?terms.filter(t=>norm(t.join(' ')).includes(key)).map(([id,label,info])=>`<a href="#${id}" class="result">${icon(id.split('/')[0],24)}<div><b>${label}</b><small>${info}</small></div></a>`):[];
+ ...topics.map(([id,k,e,q,t])=>['research/'+id,k,e+' · '+q,t]),...membersData.map(m=>['members',m.name,m.role+' · '+m.area]),['contact','연락처','이형우 · '+email+' · 서울특별시 광진구 능동로 120'],['link','관련 사이트',useful.map(a=>a[0]).join(' · ')]];
+ const results=key?terms.filter(t=>norm(t.join(' ')).includes(key)).map(([id,label,info])=>`<a href="#${id}" class="result">${icon(id.split('/')[0],24)}<div><b>${esc(label)}</b><small>${esc(info)}</small></div></a>`):[];
  const records=key?papers.filter(p=>norm(Object.values(p).join(' ')).includes(key)):[];
  $('#count').textContent=!key?'검색어를 입력하면 연구실 정보와 수록 논문을 함께 찾습니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
  $('#results').innerHTML=results.join('')+'<div class="pubList">'+records.map(pubItem).join('')+'</div>';
@@ -126,10 +122,11 @@ function route(){
 function openWin(){
  win.hidden=false;$('#running').hidden=false;$('#running').classList.add('on');
  $('#icons').inert=matchMedia('(max-width:720px)').matches||win.classList.contains('max');
+ if(painted)syncPlayback();
 }
 function minimize(close){
  win.hidden=true;$('#running').hidden=!!close;$('#running').classList.remove('on');$('#icons').inert=false;
- $('#start').focus({preventScroll:true});
+ $('#start').focus({preventScroll:true});syncPlayback();
 }
 function maximize(){
  const isMax=win.classList.toggle('max'), btn=$('[data-act=max]');btn.title=isMax?'이전 크기로':'최대화';btn.setAttribute('aria-label',btn.title);openWin()
@@ -145,7 +142,7 @@ function render(){
  $('#back').disabled=pos<1;$('#next').disabled=pos===trail.length-1;
  document.title=title+' | 건국대학교 의과대학';
  view.innerHTML=id==='home'?home():'<section class="sheet">'+pages[id](sub)+'</section>';
- openWin();view.scrollTop=0;
+ openWin();view.scrollTop=0;watchBanner();
  if(id==='publication'){$('#year').onchange=filterPapers;$('#paperQuery').oninput=filterPapers;filterPapers()}
  if(id==='search'){$('#query').oninput=lookup;lookup();$('#query').focus()}else view.focus({preventScroll:true});
 }
@@ -163,8 +160,8 @@ function menu(button){
  const key=button.dataset.menu;
  const item=(label,ico,action,isGo=false)=>`<button class="listItem" ${isGo?'data-go':'data-act'}="${action}">${icon(ico,key==='start'?26:18)}${label}</button>`;
  const nav=sections.map(id=>item(names[id],id,id,true)).join('');
- const extra=item('킬리피쉬 화면보호기','fish','tank')+item('검색','search','search',true)+item('도움말','page','help',true);
- const tankMenu=item('킬리피쉬 화면보호기','fish','tank')+item(quiet.matches?'자동 실행 중지 (동작 줄이기)':(autoAllowed?'자동 실행 끄기':'자동 실행 켜기 (90초)'),'tray','auto');
+ const extra=item('킬리피쉬 수조','fish','tank')+item('검색','search','search',true)+item('도움말','page','help',true);
+ const tankMenu=item('킬리피쉬 수조','fish','tank');
  const choices={start:nav+'<hr>'+extra,path:nav,go:nav,
  file:item('내 연구실','home','home',true)+item('검색','search','search',true)+'<hr>'+item('창 닫기','folder','close'),
  view:item(win.classList.contains('max')?'이전 크기로':'최대화','home','max')+item('최소화','folder','min')+'<hr>'+item(view.classList.contains('large')?'기본 글씨':'큰 글씨','page','size')+'<hr>'+tankMenu,
@@ -177,7 +174,7 @@ function menu(button){
  if(button.matches(':focus-visible'))pop.querySelector('.listItem')?.focus();
 }
 const actions={
- tank:()=>startTank(false),auto:toggleTank,
+ tank:expandTank,play:()=>{paused=!paused;syncPlayback()},
  resetPapers:()=>{$('#year').value='';$('#paperQuery').value='';filterPapers()},
  min:()=>minimize(false),max:maximize,close:()=>minimize(true),
  task:()=>win.hidden?openWin():minimize(false),
@@ -204,73 +201,67 @@ document.addEventListener('keydown',event=>{
 $('#titlebar').ondblclick=e=>{if(!e.target.closest('button'))maximize()};
 all('[data-menu]').forEach(b=>{b.setAttribute('aria-controls','pop');b.setAttribute('aria-expanded','false')});
 function clock(){const fmt=new Intl.DateTimeFormat('ko-KR',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Seoul',hour12:true});$('#clock').textContent=fmt.format(new Date())}
-window.addEventListener('hashchange',()=>{hidePop();render()});
+
 window.addEventListener('resize',()=>{hidePop();if(!win.hidden)openWin()});
-clock();setInterval(clock,10000);render();
-
-
-// Page-local screensaver. Do not cover a focused input or a background tab.
-const tank=$('#tank'), quiet=matchMedia('(prefers-reduced-motion: reduce)');
-const idleLimit=90000;
-let lastInput=performance.now(),autoAllowed=true,entered=0,origin=null,saverTimer=null,wasIdle=false;
-try{autoAllowed=localStorage.getItem('vita-tank-auto')!=='off'}catch{}
-function scheduleTank(){
- clearTimeout(saverTimer);
- if(!autoAllowed||quiet.matches||tank.open||document.hidden||!window.VitaTank)return;
- const delay=Math.max(0,idleLimit-(performance.now()-lastInput));
- saverTimer=setTimeout(()=>{
-  if(document.hidden||!document.hasFocus()||document.activeElement?.matches('input,select,textarea,[contenteditable=true]')||$('#photoDialog').open||!pop.hidden){renew();return}
-  if(performance.now()-lastInput<idleLimit){scheduleTank();return}
-  startTank(true);
- },delay+30);
+// One renderer serves the home banner and the optional enlarged view.
+const tank=$('#tank'),quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let paused=quiet.matches,offscreen=false,watcher=null,painted=null;
+function banner(){
+ return `<div class="hero">
+  <canvas id="lagoon" role="img" aria-label="아프리카 청록킬리피쉬가 헤엄치는 수조"></canvas>
+  <div class="sign"><img class="word" alt="VITA LAB" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALUAAAAiCAYAAAAZMJhSAAACMElEQVR42u2cQU7EMAxFu2XDoWDBiTgWN+EMcAsWsOhoFkjVqG7s+P80SX8kSyCR73znTZm4apen59fVG8vDiMwdPVDel8rRIgfaW8v9gBVLUAvqrqG2hmfRnrmowdBkePfqREFj5kB7Y+69oAYVce+KEdWphY8NNcMbc+8P/QpqQS2oBXWbf6EnQd1bvar8lhK/vX9VQ72dixoMTU8u1Iep9qqd2Sf01TnqTVALakE9CtQvn7+7YQ3r7z2aGX0rV0YH8ZWBCTXbW/PaCWpBPSLUh35bQX2P+++PcTTXipJmVn8vV0ZnVKhR3hj6glpQC2oW1JFDhGeuJ1D6bI+9Qo3w1rx2glpQC+oO5qI3jKUzE9Q9tHOtQ/xpn9YrQK0rtaAW1II6fDNs7xBvGmP0Hq8ANeqOZY9Qs+/80vvUglpQjwS1647itueL7D0KakHdvMcvqAX11FC36j2i+r+CGtPXPxNqap9aUAvqaaAuHRq//9ZiHB0O/3/26HgiCrWlE4Xa492K7BrYdWR7Q625qnaCWlBPC/X20OhNYB0OZ4fac9gZFWqUt+6g/vhZi+GB2qPjiSjUR2tG6ZQiuwZ2HdneUGt23yYvHRq9UJcek0cZQ8KI1rGiR6g90KG8CWpBLagrvhGEGvPRZ/kyOtlckbwtdFBrYNeR7Q25ZkEtqKeDOvWmq8hzgB7zXp1Mrmhetg5qDew6sr2x1iyoBfVUUF/yHcU96CDfKT3L+7lb7P0NPftTk8JG3lUAAAAASUVORK5CYII=">
+    <p lang="en">Visual Innovation and Therapeutic Applications Lab</p></div>
+  <div class="aquaTools">
+   <button type="button" class="raised" data-act="play" aria-label="수조 일시정지"></button>
+   <button type="button" class="raised" data-act="tank" aria-label="수조 크게 보기" title="수조 크게 보기"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 6V2H6 M10 2H14V6 M14 10V14H10 M6 14H2V10" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  </div>
+ </div>`
 }
-function renew(){
- lastInput=performance.now();
- scheduleTank();
+function syncPlayback(){
+ const label=paused?'수조 재생':'수조 일시정지';
+ for(const b of all('[data-act="play"]')){
+  b.title=label;b.setAttribute('aria-label',label);
+  b.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="'+(paused?'M3 1L15 8L3 15Z':'M3 2H7V14H3ZM10 2H14V14H10Z')+'"/></svg>';
+ }
+ const target=tank.open?$('#water'):$('#lagoon');
+ const freeze=paused||document.hidden||(!tank.open&&(offscreen||win.hidden));
+ if(!window.VitaTank)return;
+ if(target!==painted){
+  if(target)VitaTank.start(target,{banner:!tank.open,paused:freeze});
+  else VitaTank.stop();
+  painted=target;
+ }else if(target)VitaTank.pause(freeze);
 }
-function startTank(auto=false){
- if(tank.open||!window.VitaTank)return;
- hidePop();clearTimeout(saverTimer);wasIdle=auto;origin=null;
- tank.showModal();entered=performance.now();
- window.VitaTank.start($('#water'));
+function watchBanner(){
+ watcher?.disconnect();offscreen=false;
+ const el=$('#lagoon');
+ if(el&&window.IntersectionObserver){
+  watcher=new IntersectionObserver(([e])=>{
+   if(e.target!==$('#lagoon'))return;
+   offscreen=!e.isIntersecting;syncPlayback();
+  });
+  watcher.observe(el);
+ }
+ syncPlayback()
 }
-function stopTank(){
- if(!tank.open)return;
- window.VitaTank.stop();tank.close();
+function expandTank(){
+ hidePop();if(!tank.open)tank.showModal();syncPlayback()
+}
+function closeTank(){
+ if(tank.open)tank.close();
  if(location.hash==='#aquarium')history.replaceState(null,'',location.pathname+location.search+'#home');
- renew();
+ syncPlayback();
 }
-function toggleTank(){
- autoAllowed=!autoAllowed;
- try{localStorage.setItem('vita-tank-auto',autoAllowed?'on':'off')}catch{}
- renew();
- $('#statusText').textContent=autoAllowed?(quiet.matches?'동작 줄이기 설정으로 자동 실행 중지':'화면보호기 자동 실행 켜짐'):'화면보호기 자동 실행 꺼짐';
+tank.addEventListener('cancel',e=>{e.preventDefault();closeTank()});
+tank.addEventListener('click',e=>{if(!e.target.closest('[data-act="play"]'))closeTank()});
+document.addEventListener('visibilitychange',syncPlayback);
+quiet.addEventListener?.('change',e=>{paused=e.matches;syncPlayback()});
+window.addEventListener('pagehide',()=>{if(window.VitaTank)VitaTank.stop();painted=null});
+window.addEventListener('pageshow',syncPlayback);
+function showAddress(){
+ hidePop();
+ if(location.hash!=='#aquarium'&&tank.open)tank.close();
+ render();if(location.hash==='#aquarium')expandTank();
 }
-tank.addEventListener('cancel',e=>{e.preventDefault();stopTank()});
-tank.addEventListener('click',e=>{e.stopPropagation();stopTank()});
-document.addEventListener('keydown',e=>{
- if(tank.open){e.stopImmediatePropagation();e.preventDefault();stopTank();return}
- renew();
-},true);
-document.addEventListener('pointermove',e=>{
- if(!tank.open){lastInput=performance.now();return}
- if(!wasIdle||e.pointerType!=='mouse'||performance.now()-entered<450)return;
- if(!origin){origin=[e.clientX,e.clientY];return}
- if(Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>14)stopTank()
-},{passive:true});
-for(const event of ['pointerdown','wheel','scroll','focusin','touchstart']){
- document.addEventListener(event,()=>{if(!tank.open)lastInput=performance.now();else if(event==='wheel')stopTank()},{capture:true,passive:true});
-}
-document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&tank.open)stopTank();
- if(!document.hidden)renew()
-});
-quiet.addEventListener?.('change',renew);
-window.addEventListener('focus',renew);
-window.addEventListener('pagehide',()=>{if(tank.open)stopTank()});
-function fromAddress(){
- if(location.hash==='#aquarium')startTank(false);
- else if(tank.open)stopTank();
-}
-window.addEventListener('hashchange',fromAddress);
-renew();fromAddress();
+window.addEventListener('hashchange',showAddress);
+clock();setInterval(clock,10000);showAddress();
