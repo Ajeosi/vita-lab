@@ -1,22 +1,25 @@
 # VITA LAB 홈페이지 관리
 
-[홈페이지](https://ajeosi.github.io/vita-lab/) · [논문·구성원 편집기](https://ajeosi.github.io/vita-lab/editor.html) · [GitHub 파일 업로드](https://github.com/Ajeosi/vita-lab/upload/main)
+[웹 편집기](https://app.pagescms.org/github/Ajeosi/vita-lab) · [홈페이지](https://ajeosi.github.io/vita-lab/) · [배포 상태](https://github.com/Ajeosi/vita-lab/actions)
 
-홈페이지와 저장소는 공개되어 있습니다. 공개에 동의한 정보와 사진만 올려 주세요. 게시하려면 이 저장소에 쓰기 권한이 있는 GitHub 계정이 필요합니다.
+## 다른 컴퓨터에서 편집하기
 
-## 논문이나 구성원 추가·수정하기
+1. 위의 웹 편집기를 열고 **Sign in with GitHub**로 로그인합니다. 프로젝트를 고르는 화면에서는 **Ajeosi/vita-lab**을 선택합니다.
+2. **논문** 또는 **구성원**을 엽니다. 기존 항목을 펼쳐 수정하거나 **Add item**으로 새 항목을 추가합니다.
+3. **Save**를 누르면 저장 내역이 GitHub에 남고 홈페이지가 갱신됩니다. [변경 내역](https://github.com/Ajeosi/vita-lab/commits/main/)에서 저장을 확인할 수 있습니다. 배포에는 몇 분이 걸릴 수 있습니다.
 
-1. [편집기](https://ajeosi.github.io/vita-lab/editor.html)를 열고 **논문** 또는 **구성원** 탭을 선택합니다. 편집기를 열어 둔 채로 새 작업을 시작할 때는 먼저 새로고침해 최신 목록을 불러오세요.
-2. 수정할 항목을 선택하거나 **새 논문** 또는 **새 구성원**을 누릅니다. 내용을 입력하고 **목록에 반영**을 누릅니다. 여러 건이면 이 단계를 반복합니다.
-3. **파일 저장**을 누르면 현재 탭의 목록만 내려받습니다. 두 탭을 모두 수정했다면 각 탭에서 한 번씩 저장하세요. 논문 파일은 `papers.js`, 구성원 파일은 `members.js`입니다. 파일 이름에 `(1)` 등이 붙었다면 새로 저장한 파일의 이름을 원래대로 바꿉니다.
-4. **GitHub에 올리기**를 눌러 열린 화면에 저장한 파일을 끌어다 놓습니다. 새 사진이 있다면 사진 파일도 함께 올립니다. **Commit changes**를 눌러 `main`에 저장합니다.
-5. GitHub Pages가 홈페이지를 갱신할 때까지 몇 분 기다린 뒤 [논문](https://ajeosi.github.io/vita-lab/#publication) 또는 [구성원](https://ajeosi.github.io/vita-lab/#members) 페이지를 새로고침해 확인합니다. 첫 화면에는 날짜순으로 최신 논문 3편이 자동으로 표시됩니다.
+공용 컴퓨터에서는 작업을 마친 뒤 Pages CMS와 GitHub 양쪽에서 로그아웃하세요.
 
-## 구성원 사진과 구분
+### 논문
 
-- 사진을 선택하면 미리보기와 파일 이름만 편집기에 반영됩니다. 사진은 자동 전송되지 않으므로 `minji-kim.jpg`처럼 편집기에 표시된 이름 그대로 `members.js`와 같은 위치에 올려 주세요. 사진 칸을 비워 두면 물고기 그림이 표시됩니다.
-- 연구실을 떠난 분은 **구분**에서 **이전 구성원**을 선택합니다.
+발행일은 2026.05.22, 2026.05 또는 2026처럼 입력하세요. 홈페이지에는 날짜순으로 정렬되며, 최신 논문 세 편이 첫 화면에 나옵니다. PubMed 번호를 입력하면 원문 정보로 연결됩니다. 번호가 없으면 DOI를 사용하고, 둘 다 없으면 제목으로 PubMed를 검색합니다. 중복 등록을 피하려면 먼저 [논문 목록](https://ajeosi.github.io/vita-lab/#publication)에서 DOI나 제목으로 찾아보세요.
 
-## 간단한 수정은 복사해서 게시하기
+### 구성원
 
-**목록에 반영** 후 **코드 복사**를 누릅니다. GitHub에서 [논문 파일 편집](https://github.com/Ajeosi/vita-lab/edit/main/papers.js) 또는 [구성원 파일 편집](https://github.com/Ajeosi/vita-lab/edit/main/members.js)을 열고, 편집 칸 안의 내용 전체를 선택해 복사한 내용으로 교체합니다. **Commit changes**를 눌러 `main`에 저장합니다.
+직책이나 연구 분야를 수정할 수 있습니다. 졸업한 분은 구분을 **이전 구성원**으로 변경하면 사진과 이력이 유지됩니다. 사진을 비우면 물고기 그림이 나옵니다. 업로드는 8MB 이내 JPG, PNG, WebP를 지원합니다.
+
+사진은 업로드하는 즉시 공개될 수 있습니다. 공개에 동의한 자료만 사용하세요. 목록에서 사진을 바꿔도 이전 파일과 변경 이력이 저장소에 남을 수 있습니다.
+
+## 관리 파일
+
+Pages CMS가 읽고 쓰는 파일은 `papers.json`과 `members.json`입니다. 사진은 `portraits/`에 저장하며 입력 양식은 `.pages.yml`에서 관리합니다. 기존 웹 편집기 주소는 로그인 안내 화면으로 연결됩니다.

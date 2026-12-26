@@ -1,7 +1,19 @@
+// Only the JSON files hold editable content. Treat all CMS input as data.
+async function readList(name, normalize) {
+ const response=await fetch('./'+name+'.json',{cache:'no-cache'});
+ if(!response.ok)throw new Error(name);
+ const rows=await response.json();
+ if(!Array.isArray(rows))throw new Error(name);
+ return rows.map(normalize);
+}
+Promise.allSettled([readList('papers',normalizePaper),readList('members',normalizeMember)])
+ .then(([p,m])=>startLab(p.value||[],m.value||[],[!p.value&&'논문',!m.value&&'구성원'].filter(Boolean)));
+
+function startLab(papers,membersData,failed){
 const email='hwlee@kuh.ac.kr',view=$('#view'),win=$('#win'),pop=$('#pop');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
-const pm=p=>p.id?'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/':'https://doi.org/'+p.doi;
+const pm=p=>!p.id&&!p.doi?'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(p.eng):p.id?'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/':'https://doi.org/'+p.doi;
 papers.sort((a,b)=>b.date.localeCompare(a.date));
 all('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,+el.dataset.size||16));
 $('#icons').innerHTML=sections.map(id=>`<button class="shortcut" data-go="${id}">${icon(id)}<span>${names[id]}</span></button>`).join('');
@@ -21,11 +33,11 @@ function home(){
  </section>`
 }
 const memberPhoto=m=>m.photo||'fish.png';
-const memberAlt=m=>!m.photo?'물고기 그림':m.photo==='kuh.png'?'건국대학교병원 로고':m.name+' '+m.role+' 사진';
+const memberAlt=m=>!m.photo?'물고기 그림':m.photo.endsWith('/kuh.png')?'건국대학교병원 로고':m.name+' '+m.role+' 사진';
 function members(){
  const group=section=>'<div class="profiles">'+membersData.map((m,i)=>{
   if(m.group!==section)return '';
-  const hasPhoto=m.photo&&m.photo!=='kuh.png';
+  const hasPhoto=m.photo&&!m.photo.endsWith('/kuh.png');
   const picture=`<img src="${esc(memberPhoto(m))}" alt="${esc(memberAlt(m))}" class="${hasPhoto?'realPhoto':'symbol'}" decoding="async">`;
   return `<article class="profile">${hasPhoto?`<button class="portrait" data-portrait="${i}" aria-label="${esc(m.name)} 사진 크게 보기" title="사진 크게 보기">${picture}</button>`:`<div class="portrait">${picture}</div>`}
   <div class="bio"><h3>${esc(m.name)} ${m.degree?'<small>'+esc(m.degree)+'</small>':''}</h3><strong>${esc(m.role)}</strong><p>${esc(m.area)}</p></div></article>`
@@ -52,8 +64,8 @@ function pubItem(p){
   <div class="paperTitle">${icon('page',18)}${ext(pm(p),esc(english),'articleTitle')}</div>
   <div class="paperMeta"><div class="topicLine">${esc(p.title)}</div>
   <div class="authors" lang="en">${esc(p.author)}</div>
-  <div class="journalRef" lang="en">${esc(p.cite)}</div>
-  <div class="sources">${p.id?ext(pm(p),'PubMed '+p.id+' ↗'):''}${p.doi?ext(doiUrl,'DOI '+esc(p.doi)+' ↗'):''}</div></div>
+  <div class="journalRef" lang="en">${esc(p.cite||p.journal)}</div>
+  <div class="sources">${p.id?ext(pm(p),'PubMed '+esc(p.id)+' ↗'):''}${p.doi?ext(doiUrl,'DOI '+esc(p.doi)+' ↗'):''}</div></div>
  </article>`
 }
 const years=[...new Set(papers.map(p=>p.date.slice(0,4)))];
@@ -98,6 +110,7 @@ function help(){
  <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>
  <h2>킬리피쉬 수조</h2><p>첫 화면 오른쪽 아래의 두 버튼으로 수조를 잠시 멈추거나 크게 볼 수 있습니다. 확대 화면에서 닫기 또는 Esc를 누르면 돌아옵니다. 기기의 동작 줄이기 설정을 켜면 재생 버튼을 누를 때까지 물고기가 멈춰 있습니다.</p>
  <h2>글자가 작게 보일 때</h2><p>보기 메뉴에서 큰 글씨를 선택하거나 창을 최대화하세요. 제목 표시줄을 두 번 눌러도 창 크기가 바뀝니다.</p>
+ <p><a href="./editor.html">연구실 홈페이지 관리 ↗</a></p>
  <p>${ext(root+'home','VITA LAB 홈페이지 ↗')} · ${ext('https://github.com/quiple/galmuri','글꼴 Galmuri © Lee Minseo (SIL OFL 1.1) ↗')}</p></section>`
 }
 function search(){
@@ -142,6 +155,14 @@ function render(){
  $('#back').disabled=pos<1;$('#next').disabled=pos===trail.length-1;
  document.title=title+' | 건국대학교 의과대학';
  view.innerHTML=id==='home'?home():'<section class="sheet">'+pages[id](sub)+'</section>';
+ if(failed.length){
+  const note=document.createElement('p');
+  note.className='info';note.setAttribute('role','alert');
+  note.textContent=failed.join(' · ')+' 목록을 불러오지 못했습니다. ';
+  const retry=document.createElement('button');
+  retry.className='raised smallBtn';retry.textContent='새로고침';
+  retry.onclick=()=>location.reload();note.append(retry);view.prepend(note);
+ }
  openWin();view.scrollTop=0;watchBanner();
  if(id==='publication'){$('#year').onchange=filterPapers;$('#paperQuery').oninput=filterPapers;filterPapers()}
  if(id==='search'){$('#query').oninput=lookup;lookup();$('#query').focus()}else view.focus({preventScroll:true});
@@ -265,3 +286,5 @@ function showAddress(){
 }
 window.addEventListener('hashchange',showAddress);
 clock();setInterval(clock,10000);showAddress();
+
+}

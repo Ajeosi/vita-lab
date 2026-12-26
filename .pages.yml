@@ -1,0 +1,98 @@
+media:
+  - name: portraits
+    label: 구성원 사진
+    input: portraits
+    output: /vita-lab/portraits
+    extensions: [jpg, jpeg, png, webp]
+    rename: random
+    maxsize: 8MB
+
+content:
+  - name: papers
+    label: 논문
+    type: file
+    path: papers.json
+    list: true
+    operations:
+      delete: false
+    fields:
+      - name: title
+        label: 한글 주제
+        type: string
+        required: true
+        description: 첫 화면에는 발행일이 가장 최근인 논문 세 편의 주제가 표시됩니다.
+      - name: date
+        label: 발행일
+        type: string
+        required: true
+        description: 2026.05.22처럼 입력하세요. 연도 또는 연월만 입력해도 됩니다.
+        pattern:
+          regex: '^[1-9][0-9]{3}(\.(0[1-9]|1[0-2])(\.(0[1-9]|[12][0-9]|3[01]))?)?$'
+          message: 2026, 2026.05 또는 2026.05.22 형식으로 입력하세요.
+      - name: eng
+        label: 논문 원제
+        type: text
+        required: true
+      - name: author
+        label: 저자
+        type: text
+        required: true
+        description: 학술지에 실린 순서대로 입력하세요.
+      - name: journal
+        label: 학술지
+        type: string
+        required: true
+      - name: cite
+        label: 서지 정보
+        type: string
+        description: 학술지명, 연도, 권·호, 쪽수를 기재하세요.
+      - name: doi
+        label: DOI
+        type: string
+        description: 10.으로 시작하는 DOI 또는 DOI 링크를 입력하세요.
+        pattern:
+          regex: '^(?:https?://(?:dx\.)?doi\.org/)?10\.[0-9]{4,9}/[^\s"<>]+$|^$'
+          message: DOI 형식을 확인하세요.
+      - name: id
+        label: PubMed 번호
+        type: string
+        description: 번호가 없으면 비워 두세요. DOI도 없으면 제목으로 PubMed를 검색합니다.
+        pattern:
+          regex: '^[1-9][0-9]{0,9}$|^$'
+          message: PMID 숫자만 입력하세요.
+  - name: members
+    label: 구성원
+    type: file
+    path: members.json
+    list: true
+    operations:
+      delete: false
+    fields:
+      - name: name
+        label: 이름
+        type: string
+        required: true
+      - name: group
+        label: 구분
+        type: select
+        required: true
+        default: 현재 구성원
+        options:
+          values: [현재 구성원, 이전 구성원]
+        description: 졸업하거나 연구실을 떠난 분은 이전 구성원으로 바꾸면 됩니다.
+      - name: role
+        label: 직책
+        type: string
+        required: true
+      - name: degree
+        label: 학위 · 자격
+        type: string
+      - name: area
+        label: 연구 분야
+        type: text
+      - name: photo
+        label: 사진
+        type: image
+        description: 공개에 동의한 사진만 올리세요. 비워 두면 물고기 그림이 표시됩니다.
+        options:
+          media: portraits
