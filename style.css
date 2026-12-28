@@ -120,7 +120,7 @@ svg.ico{display:block;flex-shrink:0;vertical-align:middle}img{image-rendering:pi
 .raised:active:not(:disabled),.raised.on{box-shadow:var(--down)}
 .raised:active:not(:disabled)>*{translate:1px 1px}
 #desktop{height:calc(100% - var(--task));position:relative;display:grid;place-items:center}
-#icons{position:absolute;inset:14px auto 6px 8px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,minmax(0,clamp(62px,12.15vh,98px)));align-content:start;align-items:center;overflow-y:auto;max-width:100%;gap:2px}
+#icons{position:absolute;inset:14px auto 6px 8px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,clamp(62px,12.15vh,98px));align-content:start;align-items:center;overflow-y:auto;max-width:100%;gap:2px}
 .shortcut{display:grid;justify-items:center;align-content:center;gap:4px;color:white;width:86px;min-height:58px;outline:none;text-shadow:1px 1px 0 #002e41}
 .shortcut svg{width:clamp(32px,5.3vh,44px);height:auto}
 .shortcut span{padding:0 2px;white-space:nowrap;font-size:14px}
@@ -181,6 +181,20 @@ svg.ico{display:block;flex-shrink:0;vertical-align:middle}img{image-rendering:pi
 h1,h2,h3{color:#070864;font:bold 20px/1.45 var(--sm)}
 h1{font-size:24px}
 .intro span{color:#364c67;line-height:1.2;border-left:1px solid #a2adbd;padding-left:14px}
+.studyLink{margin-left:auto;font:bold 14px var(--sm);min-height:34px;white-space:nowrap}
+.guide{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:23px 12px;border-bottom:1px dashed #a6adbe;color:var(--ink);text-decoration:none}
+.guide:hover,.guide:focus-visible{background:#f1f6ff}
+.guideText strong{display:block;color:var(--navy);font:bold 17px/1.55 var(--sm);margin-bottom:6px}
+.guideText span{line-height:1.7}
+.openGuide{padding:9px 14px;white-space:nowrap;font:14px var(--sm)}
+.guide:active .openGuide{box-shadow:var(--down)}
+#view.large .guideText strong{font-size:19px}
+@container(max-width:680px){
+ .guide{grid-template-columns:auto 1fr;gap:10px 13px;padding:16px 0;align-items:start}
+ .guide svg{width:48px;height:auto}
+ .guideText strong{font-size:15px}
+ .openGuide{grid-column:2;justify-self:start}
+}
 .lead{margin:6px 0 17px;font:16px/1.65 var(--type)}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .choice{width:100%;padding:12px 14px;min-height:70px;gap:13px;text-align:left;background:#e3e5e7;box-shadow:inset 1px 1px white,inset -1px -1px #999da8,0 0 0 1px #abb0ba,1px 1px 0 1px #494a54}
@@ -239,7 +253,7 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
 }
 @media(max-height:610px){
  #win:not(.max){height:calc(100% - 14px)}
- #icons{inset:3px auto 4px 3px;align-items:start;overflow-y:auto;grid-template-rows:repeat(6,minmax(59px,14.3vh))}
+ #icons{inset:3px auto 4px 3px;align-items:start;overflow-y:auto;grid-template-rows:repeat(7,max(59px,12.1vh))}
  #status{display:none}
 }
 @media(max-width:860px){
@@ -286,7 +300,8 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
  #pop .listItem{padding:10px 12px}
 }
 @container(max-width:510px){
- .intro{display:block}.intro span{padding:0;border:0;display:block;margin-top:5px;font:13px var(--sm)}
+ .intro{display:grid;grid-template-columns:1fr auto}.intro span{padding:0;border:0;display:block;font:13px var(--sm)}
+ .studyLink{grid-column:2;grid-row:1/3;min-height:44px}
  .choices{gap:8px}.choice{align-items:center;justify-content:center;min-height:85px}
  .choice strong{font-size:14px;margin:0}
  .choice small{display:none}

@@ -1,5 +1,5 @@
 function icon(name, size=32) {
-  const n = ['home','members','research','publication','link','contact','ai','vision','fish'].includes(name) ? 32 : 16;
+  const n = ['home','members','research','publication','resources','oct','ihc','link','contact','ai','vision','fish'].includes(name) ? 32 : 16;
   const pix = Array.from({length:n},()=>Array(n).fill(''));
   const k='#101027',w='#fff',v='#f8f8e8',s='#c9c9c3',g='#888892',d='#505064',
     navy='#132f92',blue='#2453e9',sky='#52a5ff',ice='#b7eaff',aqua='#00ffff',
@@ -47,6 +47,41 @@ function icon(name, size=32) {
     rect(k,x+2,y+8,x+7,y+8);rect(g,x+3,y+7,x+6,y+7);
   }
   switch (name) {
+    case 'resources':
+      for(const flip of [false,true]){
+        const shape=(c,...pts)=>poly(c,...pts.map(([x,y])=>[flip?31-x:x,y]));
+        shape(k,[0,6],[9,6],[15,9],[15,28],[7,25],[0,25]);
+        shape(blue,[1,7],[9,7],[15,10],[15,26],[7,24],[1,24]);
+        shape(k,[3,3],[9,3],[15,6],[15,24],[8,21],[3,21]);
+        shape(cream,[4,4],[9,4],[14,7],[14,22],[8,20],[4,20]);
+        shape(w,[4,4],[8,4],[13,6],[13,19],[8,18],[4,18]);
+        for(let y=8;y<=16;y+=3){
+          const x=flip?25:6;
+          line(flip?g:navy,x,y,flip?19:12,y+1);
+        }
+      }
+      rect(navy,14,25,17,27);rect(k,14,28,17,28);
+      poly(k,[20,4],[24,2],[24,14],[22,12],[20,14]);
+      rect(red,21,5,23,11);rect(gold,21,5,21,10);
+      break;
+    case 'oct':
+    case 'ihc':
+      bevel(9,25,22,29);rect(d,12,24,19,26);rect(g,12,25,18,25);
+      bevel(0,2,31,24);rect(d,2,4,29,20);rect(k,3,5,28,19);rect(lime,25,22,27,22);
+      if(name==='oct'){
+        for(let x=3;x<=28;x++){
+          const y=8+Math.round(4*Math.exp(-((x-16)**2)/18));
+          rect(g,x,y,x,16);dot(w,x,y);dot(d,x,y+2);dot(s,x,15);dot(w,x,17);
+        }
+        line(lime,4,6,10,6);line(lime,4,6,4,9);
+      }else{
+        for(const [x,y,c] of [[6,9,lime],[12,14,red],[18,9,lime],[24,14,lime],[26,8,red],[5,16,red],[18,17,red]]){
+          oval(c,x,y,2);oval(blue,x,y,1);dot(ice,x,y-1);
+        }
+        rect(yellow,9,11,15,11);rect(yellow,9,17,15,17);
+        rect(yellow,9,12,9,16);rect(yellow,15,12,15,16);
+      }
+      break;
     case 'vision':
       poly(k,[0,15],[4,11],[11,7],[20,7],[27,11],[31,15],[31,16],[25,21],[19,24],[12,24],[6,21],[0,16]);
       poly(ice,[2,15],[6,12],[12,9],[19,9],[25,12],[29,15],[24,20],[19,22],[12,22],[7,20]);

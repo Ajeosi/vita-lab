@@ -25,7 +25,8 @@ function choices(sel=''){
 }
 function home(){
  return `${banner()}
- <section class="sheet landing"><div class="intro"><h1>시각혁신 연구실</h1><span>건국대학교 의과대학</span></div>
+ <section class="sheet landing"><div class="intro"><h1>시각혁신 연구실</h1><span>건국대학교 의과대학</span>
+ <a class="row studyLink" href="#resources">${icon('resources',22)}학습자료 »</a></div>
  <p class="lead">나이관련황반변성과 유전망막질환으로 저하된 시각 기능을 회복할 방법을 연구합니다.</p>
  ${choices()}
  <div class="hGroup"><h2 class="row">${icon('publication',23)}최근 논문 주제</h2><a href="#publication">논문 목록 »</a></div>
@@ -97,6 +98,13 @@ function filterPapers(){
 }
 
 
+function resources(){
+ return heading('resources','Resources',false)+
+  tutorials.map(t=>ext(t.url,`${icon(t.icon,64)}
+   <span class="guideText"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></span>
+   <span class="raised openGuide">실습서 열기 ↗</span>`,'guide')).join('')+
+  '<p class="info">실습서를 선택하면 새 탭에서 열립니다.</p>'
+}
 function links(){
  return heading('link','Links',false)+useful.map(([text,url])=>ext(url,`${icon('link',24)}<div><b>${text} ↗</b><small>${new URL(url).hostname}</small></div>`,'result')).join('')
 }
@@ -121,12 +129,16 @@ function lookup(){
  const terms=[['home','연구실 소개','시각혁신 연구실 · 건국대학교 의과대학 · VITA LAB · 망막 퇴행성 질환'],
  ...topics.map(([id,k,e,q,t])=>['research/'+id,k,e+' · '+q,t]),...membersData.map(m=>['members',m.name,m.role+' · '+m.area]),['contact','연락처','이형우 · '+email+' · 서울특별시 광진구 능동로 120'],['link','관련 사이트',useful.map(a=>a[0]).join(' · ')]];
  const results=key?terms.filter(t=>norm(t.join(' ')).includes(key)).map(([id,label,info])=>`<a href="#${id}" class="result">${icon(id.split('/')[0],24)}<div><b>${esc(label)}</b><small>${esc(info)}</small></div></a>`):[];
+ if(key)for(const t of tutorials){
+  if(norm('resources 학습자료 튜토리얼 실습서 '+t.title+' '+t.description).includes(key))
+   results.push(ext(t.url,`${icon(t.icon,24)}<div><b>${esc(t.title)} ↗</b><small>학습자료 · ${esc(t.description)}</small></div>`,'result'));
+ }
  const records=key?papers.filter(p=>norm(Object.values(p).join(' ')).includes(key)):[];
- $('#count').textContent=!key?'검색어를 입력하면 연구실 정보와 수록 논문을 함께 찾습니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
+ $('#count').textContent=!key?'연구실 정보, 학습자료, 논문을 함께 검색합니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
  $('#results').innerHTML=results.join('')+'<div class="pubList">'+records.map(pubItem).join('')+'</div>';
 }
 
-const pages={home,members,research,publication,link:links,contact,search,help};
+const pages={home,members,research,publication,resources,link:links,contact,search,help};
 let trail=[],pos=-1,openedBy;
 function route(){
  const [id,sub]=location.hash.slice(1).split('/');
