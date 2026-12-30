@@ -6,10 +6,10 @@ async function readList(name, normalize) {
  if(!Array.isArray(rows))throw new Error(name);
  return rows.map(normalize);
 }
-Promise.allSettled([readList('papers',normalizePaper),readList('members',normalizeMember)])
- .then(([p,m])=>startLab(p.value||[],m.value||[],[!p.value&&'논문',!m.value&&'구성원'].filter(Boolean)));
+Promise.allSettled([readList('papers',normalizePaper),readList('members',normalizeMember),readList('blog',normalizePost)])
+ .then(([p,m,b])=>startLab(p.value||[],m.value||[],b.value||[],[!p.value&&'논문',!m.value&&'구성원',!b.value&&'블로그'].filter(Boolean)));
 
-function startLab(papers,membersData,failed){
+function startLab(papers,membersData,posts,failed){
 const email='hwlee@kuh.ac.kr',view=$('#view'),win=$('#win'),pop=$('#pop');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
@@ -26,7 +26,8 @@ function choices(sel=''){
 function home(){
  return `${banner()}
  <section class="sheet landing"><div class="intro"><h1>시각혁신 연구실</h1><span>건국대학교 의과대학</span>
- <a class="row studyLink" href="#resources">${icon('resources',22)}학습자료 »</a></div>
+ <nav class="homeLinks" aria-label="읽을거리"><a class="row studyLink" href="#blog">${icon('blog',22)}망막 블로그 »</a>
+ <a class="row studyLink" href="#resources">${icon('resources',22)}학습자료 »</a></nav></div>
  <p class="lead">나이관련황반변성과 유전망막질환으로 저하된 시각 기능을 회복할 방법을 연구합니다.</p>
  ${choices()}
  <div class="hGroup"><h2 class="row">${icon('publication',23)}최근 논문 주제</h2><a href="#publication">논문 목록 »</a></div>
@@ -116,6 +117,7 @@ function help(){
  return `${heading('help','VITA LAB',false)}
  <section class="detail"><h2>연구실 둘러보기</h2><p>바탕화면 아이콘이나 왼쪽 아래 시작 버튼을 한 번 누르면 각 메뉴를 열 수 있습니다. 창을 닫았다면 시작 메뉴에서 원하는 항목을 다시 선택하세요.</p>
  <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>
+ <h2><a href="#blog">망막 블로그</a></h2><p>황반변성과 노화, 망막 회로와 광유전학 두 연재를 읽을 수 있습니다. 글 속의 번호를 누르면 해당 연구 자료가 새 탭에서 열립니다.</p>
  <h2>킬리피쉬 수조</h2><p>첫 화면 오른쪽 아래의 두 버튼으로 수조를 잠시 멈추거나 크게 볼 수 있습니다. 확대 화면에서 닫기 또는 Esc를 누르면 돌아옵니다. 기기의 동작 줄이기 설정을 켜면 재생 버튼을 누를 때까지 물고기가 멈춰 있습니다.</p>
  <h2>글자가 작게 보일 때</h2><p>보기 메뉴에서 큰 글씨를 선택하거나 창을 최대화하세요. 제목 표시줄을 두 번 눌러도 창 크기가 바뀝니다.</p>
  <p><a href="./editor.html">연구실 홈페이지 관리 ↗</a></p>
@@ -126,7 +128,7 @@ function search(){
 }
 function lookup(){
  const norm=x=>x.toLowerCase().replace(/[\s·.,-]/g,''), key=norm($('#query').value);
- const terms=[['home','연구실 소개','시각혁신 연구실 · 건국대학교 의과대학 · VITA LAB · 망막 퇴행성 질환'],
+ const terms=[['home','연구실 소개','시각혁신 연구실 · 건국대학교 의과대학 · VITA LAB · 망막 퇴행성 질환'],...journal.terms(),
  ...topics.map(([id,k,e,q,t])=>['research/'+id,k,e+' · '+q,t]),...membersData.map(m=>['members',m.name,m.role+' · '+m.area]),['contact','연락처','이형우 · '+email+' · 서울특별시 광진구 능동로 120'],['link','관련 사이트',useful.map(a=>a[0]).join(' · ')]];
  const results=key?terms.filter(t=>norm(t.join(' ')).includes(key)).map(([id,label,info])=>`<a href="#${id}" class="result">${icon(id.split('/')[0],24)}<div><b>${esc(label)}</b><small>${esc(info)}</small></div></a>`):[];
  if(key)for(const t of tutorials){
@@ -134,14 +136,16 @@ function lookup(){
    results.push(ext(t.url,`${icon(t.icon,24)}<div><b>${esc(t.title)} ↗</b><small>학습자료 · ${esc(t.description)}</small></div>`,'result'));
  }
  const records=key?papers.filter(p=>norm(Object.values(p).join(' ')).includes(key)):[];
- $('#count').textContent=!key?'연구실 정보, 학습자료, 논문을 함께 검색합니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
+ $('#count').textContent=!key?'연구실 정보, 블로그, 학습자료, 논문을 함께 검색합니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
  $('#results').innerHTML=results.join('')+'<div class="pubList">'+records.map(pubItem).join('')+'</div>';
 }
 
-const pages={home,members,research,publication,resources,link:links,contact,search,help};
+const journal=makeJournal(posts,{esc,ext,heading});
+const pages={home,members,research,publication,blog:journal.render,resources,link:links,contact,search,help};
 let trail=[],pos=-1,openedBy;
 function route(){
  const [id,sub]=location.hash.slice(1).split('/');
+ if(id==='blog')return journal.title(sub)?'blog/'+sub:'blog';
  return Object.hasOwn(pages,id)?id+(id==='research'&&topics.some(t=>t[0]===sub)?'/'+sub:''):'home';
 }
 function openWin(){
@@ -159,13 +163,14 @@ function maximize(){
 function render(){
  const path=route(),[id,sub]=path.split('/'),name=names[id];
  if(trail[pos]!==path){trail.splice(pos+1);trail.push(path);pos++}
- const suffix=id==='home'?'': ' \\ '+name+(sub?' \\ '+topics.find(t=>t[0]===sub)[1]:'');
+ const detail=sub&&(id==='blog'?journal.title(sub):topics.find(t=>t[0]===sub)[1]);
+ const suffix=id==='home'?'': ' \\ '+name+(detail?' \\ '+detail:'');
  const title='VITA LAB  -  '+(id==='home'?'시각혁신 연구실':name);
  $('#caption').textContent=title;$('#running span').textContent=title;
  $('#address .path').textContent='C:\\VITA LAB'+suffix;
  $('#statusText').innerHTML=icon('folder',15)+(id==='home'?'연구실 소개':name);
  $('#back').disabled=pos<1;$('#next').disabled=pos===trail.length-1;
- document.title=title+' | 건국대학교 의과대학';
+ document.title=(id==='blog'&&detail?detail+' | ':'')+title+' | 건국대학교 의과대학';
  view.innerHTML=id==='home'?home():'<section class="sheet">'+pages[id](sub)+'</section>';
  if(failed.length){
   const note=document.createElement('p');

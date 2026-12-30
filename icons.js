@@ -1,5 +1,5 @@
 function icon(name, size=32) {
-  const n = ['home','members','research','publication','resources','oct','ihc','link','contact','ai','vision','fish'].includes(name) ? 32 : 16;
+  const n = ['home','members','research','publication','blog','resources','oct','ihc','link','contact','ai','vision','fish'].includes(name) ? 32 : 16;
   const pix = Array.from({length:n},()=>Array(n).fill(''));
   const k='#101027',w='#fff',v='#f8f8e8',s='#c9c9c3',g='#888892',d='#505064',
     navy='#132f92',blue='#2453e9',sky='#52a5ff',ice='#b7eaff',aqua='#00ffff',
@@ -47,6 +47,17 @@ function icon(name, size=32) {
     rect(k,x+2,y+8,x+7,y+8);rect(g,x+3,y+7,x+6,y+7);
   }
   switch (name) {
+    case 'blog':
+      rect(k,4,3,24,30);rect(rust,5,4,23,29);rect(peach,6,4,22,28);
+      rect(k,4,1,23,27);rect(w,5,2,22,26);rect(cream,6,3,21,25);
+      for(let y=4;y<26;y+=5){rect(k,1,y,7,y+2);rect(s,2,y,6,y+1);line(w,2,y,5,y)}
+      rect(navy,10,5,19,8);
+      for(let y=11;y<=21;y+=3)rect(g,10,y,y<16?19:15,y);
+      poly(k,[13,25],[14,19],[26,7],[30,11],[18,23]);
+      poly(peach,[14,23],[15,20],[18,22]);
+      for(let j=0;j<4;j++)line([rust,yellow,cream,gold][j],16+j,19+j,25+j,10+j);
+      line(s,25,10,28,13);line(red,26,9,29,12);line(rose,26,8,29,11);
+      break;
     case 'resources':
       for(const flip of [false,true]){
         const shape=(c,...pts)=>poly(c,...pts.map(([x,y])=>[flip?31-x:x,y]));

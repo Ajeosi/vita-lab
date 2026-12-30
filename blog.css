@@ -1,0 +1,48 @@
+.retinaBlog{font:17px/1.8 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#17253a;overflow-wrap:anywhere}
+#view.large .retinaBlog{font-size:21px}
+.retinaBlog :is(h1,h2,h3){font-family:inherit;color:#102553;line-height:1.45;letter-spacing:-.03em;text-wrap:balance}
+.blogIntro,.postMeta,.series h2{display:flex;align-items:center;gap:12px}
+.blogIntro{justify-content:space-between;margin-bottom:18px}
+.textSize{white-space:nowrap;min-height:36px;padding:6px 14px;font:14px var(--sm)}
+.textSize .restore,#view.large .enlarge{display:none}
+#view.large .restore{display:inline}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.aging{--tone:#075d58;--wash:#eaf8f5}
+.circuit{--tone:#373184;--wash:#f0f0fd}
+.series h2{border-top:3px solid var(--tone);background:var(--wash);padding:11px 15px;color:var(--tone);font:bold 1em/1.6 var(--sm)}
+.retinaBlog .postRow{display:block;padding:18px 13px 17px;color:#17253a;text-decoration:none;border-bottom:1px dotted #778499}
+.postRow:is(:hover,:focus-visible){background:#f6f9fe}
+.postRow h3{font-size:1.24em;margin:.42em 0;letter-spacing:-.04em}
+.postRow:is(:hover,:focus-visible) h3,.readMore{text-decoration:underline;text-underline-offset:.2em}
+.postRow p{font-size:.96em}
+.readMore,.firstLink{display:block;margin-top:12px;color:#113ea8;font:bold .87em/1.6 var(--sm)}
+.firstLink{padding-inline:13px}
+.postMeta{font-size:.86em;color:#405572}
+.postMeta span,.seriesName{color:var(--tone);font-weight:bold}
+.postNote,.reading footer{font-size:.9em;line-height:1.7;margin:24px 0 0;color:#44546c}
+.reading{max-width:710px;margin:auto;font-size:18px;line-height:1.9;padding-bottom:20px}
+.reading .blogIntro{border-bottom:3px solid var(--tone);padding-bottom:12px}
+.reading nav a,.reading footer span,.seriesName{font:bold .86em/1.6 var(--sm)}
+.reading h1{font-size:1.65em;margin:7px 0}
+.takeaway{margin:20px 0 0;font-weight:bold;background:var(--wash);padding:15px 20px;border-left:4px solid var(--tone);line-height:1.75}
+.reading h2{font-size:1.24em;margin:1.7em 0 .55em}
+.prose p+p{margin-top:.85em}
+.citation{position:relative;display:inline-block;font-size:.8em;line-height:1.7;min-width:1.75em;text-align:center;margin-left:2px;vertical-align:.12em}
+.refText{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+.retinaFigure{background:#f3f7fc;margin:25px auto 0;border:1px solid #c1d0e0}
+.retinaFigure svg{margin:auto;max-width:490px}
+.retinaFigure figcaption{background:white;padding:10px 14px;color:#3d4e65;font-size:.86em;line-height:1.6}
+.bibliography,.reading footer{margin-top:2em;padding-top:1em;border-top:1px solid #9cabc2}
+.bibliography h2{margin-top:0;font-size:1.05em}
+.bibliography ol{padding-left:1.6em;margin:0;font-size:.9em}
+.bibliography li{padding:.22em 0}
+.reading footer a{display:block;font-size:1.08em;margin-top:5px}
+.reading footer .allPosts{margin-top:1.2em}
+@container(max-width:680px){
+ .columns{grid-template-columns:1fr;gap:22px}
+ .postRow h3{font-size:1.18em}
+ .retinaBlog{font-size:16px}.reading{font-size:17px}
+ .reading h1{font-size:1.45em}
+ .takeaway{padding:12px 14px}
+ .postRow p{font-size:1em}
+}

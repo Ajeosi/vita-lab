@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const root='https://sites.google.com/view/retinaworld/';
 const scholar='https://scholar.google.com/citations?hl=ko&user=TGwUWhMAAAAJ&view_op=list_works&sortby=pubdate';
-const names={home:'내 연구실',members:'구성원',research:'연구 분야',publication:'논문',resources:'학습자료',link:'관련 링크',contact:'연락처',search:'검색',help:'도움말'};
-const sections=['home','members','research','publication','resources','link','contact'];
+const names={home:'내 연구실',members:'구성원',research:'연구 분야',publication:'논문',blog:'망막 블로그',resources:'학습자료',link:'관련 링크',contact:'연락처',search:'검색',help:'도움말'};
+const sections=['home','members','research','publication','blog','resources','link','contact'];
 const tutorials=[
  {title:'Heidelberg SPECTRALIS OCT 실습서',icon:'oct',
   description:'OCT 단면 영상에서 망막의 층별 구조를 살펴봅니다.',
