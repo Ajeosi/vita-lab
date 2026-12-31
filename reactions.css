@@ -1,0 +1,19 @@
+vita-reactions:defined{display:block;margin-top:2.2em;border-top:3px solid var(--tone);background:var(--wash);padding:20px 18px 16px;container-type:inline-size}
+.reading vita-reactions h2{font:bold 1.02em/1.55 var(--sm);letter-spacing:0;color:var(--tone);margin:0}
+vita-reactions .reactChoices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 11px}
+vita-reactions .reactChoice{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;padding:11px 10px;background:#e7e8ea;box-shadow:var(--up);font:bold max(15px,.85em)/1.55 var(--sm);color:#132148}
+vita-reactions .reactIcon{flex:none}
+vita-reactions .reactTotal{font:bold 1.08em/1.5 Arial,sans-serif;min-width:1.55em;padding:0 .23em;background:white;box-shadow:inset 1px 1px #808899,inset -1px -1px #fff;color:var(--tone);font-variant-numeric:tabular-nums}
+vita-reactions .reactChoice[aria-pressed=true]{box-shadow:var(--down);background:var(--tone);color:white}
+vita-reactions .reactChoice[aria-pressed=true] .reactTotal:before{content:"✓ ";color:var(--tone)}
+vita-reactions .reactChoice[aria-disabled=true]{cursor:progress}
+vita-reactions .reactChoice:focus-visible{outline:3px solid #152280;outline-offset:2px}
+vita-reactions .reactChoice:active{box-shadow:var(--down)}
+vita-reactions .reactStatus{font-size:max(15px,.88em);line-height:1.65;color:#324568}
+vita-reactions .reactAgain{font:inherit;text-decoration:underline;text-underline-offset:.2em;color:var(--navy);padding:5px}
+@media(hover:hover){vita-reactions .reactChoice[aria-pressed=false]:hover{background:#fcfcfe}}
+@container(max-width:620px){
+ vita-reactions .reactChoices{grid-template-columns:1fr;gap:8px}
+ vita-reactions .reactChoice{justify-content:flex-start;gap:12px;padding-inline:16px}
+ vita-reactions .reactTotal{margin-left:auto}
+}

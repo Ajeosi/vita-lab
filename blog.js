@@ -48,6 +48,7 @@ function makeJournal(data,{esc,ext,heading}){
      <h1>${esc(p.title)}</h1>${meta(p)}<p class="takeaway">${esc(p.summary)}</p></header>
     ${p.sections.map(({heading,body},i)=>`<section class="prose"><h2>${esc(heading)}</h2>${body.split(/\n\s*\n/).map(t=>`<p>${cite(t)}</p>`).join('')}
      ${!i&&isIntro(p)?retinaFigure(p.series):''}</section>`).join('')}
+    <vita-reactions post="${p.slug}"></vita-reactions>
     <section class="bibliography"><h2>연구와 자료</h2><ol>${p.sources.map(s=>`<li>${s?ext(s.url,esc(s.label)+' ↗'):'출처 링크 확인 중'}</li>`).join('')}</ol></section>
     ${note}
     <footer>${next?`<span>함께 읽기 · ${seriesNames[next.series]}</span><a href="${link(next)}">${esc(next.title)} »</a>`:''}
