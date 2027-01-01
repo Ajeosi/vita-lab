@@ -6,7 +6,7 @@
 {%- assign org = site.data.home.affiliation | append: ' ' | append: site.data.home.name -%}
 {%- assign intro = site.data.blog-intro.intro | strip -%}
 {%- assign description = intro | default: '황반변성, 눈의 노화, 망막 회로와 광유전학에 관한 연구를 쉽게 풀어 읽어 보세요.' -%}
-{%- assign canonical = 'https://ajeosi.github.io' | append: page.url -%}
+{%- assign canonical = 'https://ajeosi.github.io/vita-lab' | append: page.url -%}
 {%- if page.post_id and enabled -%}
   {%- assign entry = entries | where: 'slug', page.post_id | first -%}
 {%- endif -%}
