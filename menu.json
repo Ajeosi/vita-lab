@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "page": "내 연구실",
+      "visible": true
+    },
+    {
+      "page": "구성원",
+      "visible": true
+    },
+    {
+      "page": "연구 분야",
+      "visible": true
+    },
+    {
+      "page": "논문",
+      "visible": true
+    },
+    {
+      "page": "망막 블로그",
+      "visible": true
+    },
+    {
+      "page": "학습자료",
+      "visible": true
+    },
+    {
+      "page": "관련 링크",
+      "visible": true
+    },
+    {
+      "page": "연락처",
+      "visible": true
+    }
+  ]
+}

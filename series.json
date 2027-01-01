@@ -1,0 +1,12 @@
+[
+  {
+    "name": "황반변성과 노화",
+    "id": "aging",
+    "icon": "fish"
+  },
+  {
+    "name": "망막 회로와 광유전학",
+    "id": "circuit",
+    "icon": "vision"
+  }
+]

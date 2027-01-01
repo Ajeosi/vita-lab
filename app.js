@@ -9,24 +9,30 @@ async function readList(name, normalize) {
  if(!Array.isArray(rows))throw new Error(name);
  return rows.map(normalize);
 }
+const settings={home:'첫 화면',research:'연구 분야',resources:'학습자료',links:'관련 링크',
+ contact:'연락처',menu:'홈페이지 메뉴',series:'블로그 연재'};
 Promise.allSettled([
  readList('papers',normalizePaper),readList('members',normalizeMember),readList('blog',normalizePost),
- readJSON('home'),readJSON('research')
-]).then(([p,m,b,h,r])=>startLab(p.value||[],m.value||[],b.value||[],
- pageCopy(h.value,defaultHome),pageCopy(r.value,defaultResearch),
- [!p.value&&'논문',!m.value&&'구성원',!b.value&&'블로그'].filter(Boolean)));
-
-function startLab(papers,membersData,posts,front,study,failed){
-const topics=defaultTopics.map(([key])=>{
- const {name,english,question,description}=study[key];
- return [key,name,english,question,description];
+ ...Object.keys(settings).map(readJSON)
+]).then(([p,m,b,...files])=>{
+ const failed=[!p.value&&'논문',!m.value&&'구성원',!b.value&&'블로그'].filter(Boolean);
+ const data={};
+ Object.keys(settings).forEach((name,i)=>{
+  if(files[i].status==='fulfilled')data[name]=files[i].value;
+  else failed.push(settings[name]);
+ });
+ startLab(p.value||[],m.value||[],b.value||[],normalizeSite(data),failed);
 });
+
+function startLab(papers,membersData,posts,site,failed){
+const {front,study,topics,sections,tutorials,resourceNote,useful,details,series}=site;
+const shown=id=>sections.includes(id);
 $('#affiliation').textContent=front.affiliation;
 const identity=front.affiliation+' '+front.name;
 $('meta[property="og:title"]').content='VITA LAB | '+identity;
 for(const selector of ['meta[name="description"]','meta[property="og:description"]'])
  $(selector).content=front.intro||study.intro||identity;
-const email='hwlee@kuh.ac.kr',view=$('#view'),win=$('#win'),pop=$('#pop');
+const view=$('#view'),win=$('#win'),pop=$('#pop');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const pm=p=>!p.id&&!p.doi?'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(p.eng):p.id?'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/':'https://doi.org/'+p.doi;
@@ -38,18 +44,20 @@ function heading(id,en,detail=true,action=''){
  return `<div class="subhead">${icon(id==='help'?'home':id,36)}<div>${en?'<small>'+esc(en)+'</small>':''}<h1>${esc(title)}</h1></div>${detail?ext(root+id,'Google Sites ↗'):action}</div>`
 }
 function choices(sel=''){
- return `<div class="choices">${topics.map(([id,ko,en])=>`<button class="choice row" data-go="research/${id}" ${sel===id?'aria-current="page"':''}>${icon(id,40)}<span><strong>${esc(ko)}</strong><small lang="en">${esc(en)}</small></span></button>`).join('')}</div>`;
+ if(!shown('research')||!topics.length)return '';
+ return `<div class="choices">${topics.map(t=>`<button class="choice row" data-go="research/${esc(t.id)}" ${sel===t.id?'aria-current="page"':''}>${icon(t.icon,40)}<span><strong>${esc(t.name)}</strong>${t.english?'<small lang="en">'+esc(t.english)+'</small>':''}</span></button>`).join('')}</div>`;
 }
 const lead=text=>text?`<p class="lead">${esc(text)}</p>`:'';
 function home(){
+ const shortcuts=sections.filter(id=>id==='blog'||id==='resources').map(id=>
+  `<a class="row studyLink" href="#${id}">${icon(id,22)}${esc(id==='blog'?front.blogLink:front.resourcesLink)} »</a>`).join('');
  return `${banner()}
  <section class="sheet landing"><div class="intro"><h1>${esc(front.name)}</h1><span>${esc(front.affiliation)}</span>
- <nav class="homeLinks" aria-label="읽을거리"><a class="row studyLink" href="#blog">${icon('blog',22)}${esc(front.blogLink)} »</a>
- <a class="row studyLink" href="#resources">${icon('resources',22)}${esc(front.resourcesLink)} »</a></nav></div>
+ ${shortcuts?`<nav class="homeLinks" aria-label="읽을거리">${shortcuts}</nav>`:''}</div>
  ${lead(front.intro)}
  ${choices()}
- <div class="hGroup"><h2 class="row">${icon('publication',23)}${esc(front.recentHeading)}</h2><a href="#publication">${esc(front.papersLink)} »</a></div>
- ${papers.slice(0,3).map(p=>ext(pm(p),`${icon('page',16)}<span class="pt">${esc(p.title)}</span><span class="journal">${esc(p.journal)}</span><time>${esc(p.date.slice(0,7))}<span class="day">${esc(p.date.slice(7))}</span></time>`,'paper row')).join('')}
+ ${shown('publication')?`<div class="hGroup"><h2 class="row">${icon('publication',23)}${esc(front.recentHeading)}</h2><a href="#publication">${esc(front.papersLink)} »</a></div>
+ ${papers.slice(0,3).map(p=>ext(pm(p),`${icon('page',16)}<span class="pt">${esc(p.title)}</span><span class="journal">${esc(p.journal)}</span><time>${esc(p.date.slice(0,7))}<span class="day">${esc(p.date.slice(7))}</span></time>`,'paper row')).join('')}`:''}
  </section>`
 }
 const memberPhoto=m=>m.photo||'fish.png';
@@ -74,11 +82,15 @@ $('#photoDialog').addEventListener('click',e=>{if(e.target===$('#photoDialog')||
 
 
 function research(sub){
- const [id,ko,en,q,body]=topics.find(a=>a[0]===sub)||topics[0];
- return `${heading('research',study.subtitle)}${lead(study.intro)}${choices(id)}
- <section class="detail">${q?'<h2>'+esc(q)+'</h2>':''}${body?'<p>'+esc(body)+'</p>':''}
- ${ext(root+'research',esc(ko+' '+study.sourceLabel)+' ↗')}</section>
- <div><a href="#publication">${esc(study.papersLink)} »</a></div>`
+ const topic=topics.find(t=>t.id===sub)||topics[0];
+ const head=heading('research',study.subtitle);
+ if(!topic)return head+'<p class="info">현재 표시할 연구 분야가 없습니다.</p>';
+ const {id,name,question,description,url}=topic;
+ const more=url?ext(url,esc(name+' '+study.sourceLabel)+' ↗'):'';
+ return `${head}${lead(study.intro)}${choices(id)}
+ ${question||description||more?`<section class="detail">${question?'<h2>'+esc(question)+'</h2>':''}${description?'<p>'+esc(description)+'</p>':''}
+ ${more}</section>`:''}
+ ${shown('publication')?`<div><a href="#publication">${esc(study.papersLink)} »</a></div>`:''}`
 }
 function pubItem(p){
  const doiUrl='https://doi.org/'+p.doi;
@@ -121,24 +133,33 @@ function filterPapers(){
 
 
 function resources(){
- return heading('resources','Resources',false)+
-  tutorials.map(t=>ext(t.url,`${icon(t.icon,64)}
+ const head=heading('resources','Resources',false);
+ if(!tutorials.length)return head+'<p class="info">현재 표시할 학습자료가 없습니다.</p>';
+ return head+tutorials.map(t=>ext(t.url,`${icon(t.icon,64)}
    <span class="guideText"><strong>${esc(t.title)}</strong><span>${esc(t.description)}</span></span>
-   <span class="raised openGuide">실습서 열기 ↗</span>`,'guide')).join('')+
-  '<p class="info">실습서를 선택하면 새 탭에서 열립니다.</p>'
+   <span class="raised openGuide">${esc(t.button)} ↗</span>`,'guide')).join('')+
+   (resourceNote?`<p class="info">${esc(resourceNote)}</p>`:'')
 }
 function links(){
- return heading('link','Links',false)+useful.map(([text,url])=>ext(url,`${icon('link',24)}<div><b>${text} ↗</b><small>${new URL(url).hostname}</small></div>`,'result')).join('')
+ return heading('link','Links',false)+(useful.map(({title,url})=>ext(url,`${icon('link',24)}<div><b>${esc(title)} ↗</b><small>${esc(new URL(url).hostname)}</small></div>`,'result')).join('')||'<p class="info">현재 표시할 관련 링크가 없습니다.</p>')
 }
 function contact(){
+ const {lead,email,phone,address,addressEn,url,linkTitle}=details;
+ const row=(label,body)=>body?`<dt>${label}</dt><dd>${body}</dd>`:'';
+ const mail=/^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)
+   ?`<a href="mailto:${esc(email)}">${esc(email)}</a>`:esc(email);
+ const number=phone.replace(/[\s().-]/g,'');
+ const call=/^\+?\d+$/.test(number)?`<a href="tel:${number}">${esc(phone)}</a>`:esc(phone);
+ const location=esc(address)+(addressEn?`<small lang="en">${esc(addressEn)}</small>`:'');
+ const rows=row('연구책임자',esc(lead))+row('이메일',mail)+row('전화번호',call)+row('주소',location);
  return `${heading('contact','Contact')}<h2>${esc(identity)}</h2>
- <dl class="contactBox"><dt>연구책임자</dt><dd>이형우 교수</dd><dt>이메일</dt><dd><a href="mailto:${email}">${email}</a></dd><dt>주소</dt><dd>서울특별시 광진구 능동로 120 건국대학교병원 안과 (05029)<small lang="en">Department of Ophthalmology, Konkuk University Medical Center<br>120 Neungdong-ro, Gwangjin-gu, Seoul 05029, Republic of Korea</small></dd></dl>${ext(useful[1][1],'건국대학교병원 안과 ↗')}`
+ ${rows?`<dl class="contactBox">${rows}</dl>`:''}${url?ext(url,esc(linkTitle||new URL(url).hostname)+' ↗'):''}`
 }
 function help(){
  return `${heading('help','VITA LAB',false)}
  <section class="detail"><h2>연구실 둘러보기</h2><p>바탕화면 아이콘이나 왼쪽 아래 시작 버튼을 한 번 누르면 각 메뉴를 열 수 있습니다. 창을 닫았다면 시작 메뉴에서 원하는 항목을 다시 선택하세요.</p>
- <h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>
- <h2><a href="#blog">망막 블로그</a></h2><p>황반변성과 노화, 망막 회로와 광유전학 두 연재를 읽을 수 있습니다. 글 속의 번호를 누르면 해당 연구 자료가 새 탭에서 열립니다.</p>
+ ${shown('publication')?`<h2>논문과 연구 주제 찾기</h2><p>검색에서 연구자 이름, 논문 주제, 연도 또는 PMID를 입력하세요. 논문 제목을 누르면 PubMed 또는 학술지 페이지가 새 탭에서 열립니다. 학술지에 실린 해와 온라인 발행 연도가 다를 때는 연구실의 기존 연도 구분을 따랐습니다.</p>`:''}
+ ${shown('blog')?`<h2><a href="#blog">망막 블로그</a></h2><p>${esc(journal.labels().join(', '))}${journal.labels().length?' 연재를 읽을 수 있습니다. ':''}글 속의 번호를 누르면 해당 연구 자료가 새 탭에서 열립니다.</p>`:''}
  <h2>킬리피쉬 수조</h2><p>첫 화면 오른쪽 아래의 두 버튼으로 수조를 잠시 멈추거나 크게 볼 수 있습니다. 확대 화면에서 닫기 또는 Esc를 누르면 돌아옵니다. 기기의 동작 줄이기 설정을 켜면 재생 버튼을 누를 때까지 물고기가 멈춰 있습니다.</p>
  <h2>글자가 작게 보일 때</h2><p>보기 메뉴에서 큰 글씨를 선택하거나 창을 최대화하세요. 제목 표시줄을 두 번 눌러도 창 크기가 바뀝니다.</p>
  <p><a href="./editor.html">연구실 홈페이지 관리 ↗</a></p>
@@ -151,24 +172,28 @@ function lookup(){
  const norm=x=>x.toLowerCase().replace(/[\s·.,-]/g,''), key=norm($('#query').value);
  const terms=[['home','연구실 소개',front.name+' · '+front.affiliation+' · '+front.bannerTitle,front.intro,front.subtitle,'VITA LAB 망막 퇴행성 질환'],
  ['research',study.title,study.intro||study.subtitle,study.subtitle],...journal.terms(),
- ...topics.map(([id,k,e,q,t])=>['research/'+id,k,e+' · '+q,t]),...membersData.map(m=>['members',m.name,m.role+' · '+m.area]),['contact','연락처','이형우 · '+email+' · 서울특별시 광진구 능동로 120'],['link','관련 사이트',useful.map(a=>a[0]).join(' · ')]];
+ ...topics.map(t=>['research/'+t.id,t.name,[t.english,t.question].filter(Boolean).join(' · '),t.description]),
+ ...membersData.map(m=>['members',m.name,m.role+' · '+m.area]),
+ ['contact','연락처',[details.lead,details.email,details.phone,details.address].filter(Boolean).join(' · '),details.addressEn,details.linkTitle],
+ ['link','관련 사이트',useful.map(a=>a.title).join(' · ')]].filter(t=>t[0]==='home'||shown(t[0].split('/')[0]));
  const results=key?terms.filter(t=>norm(t.join(' ')).includes(key)).map(([id,label,info])=>`<a href="#${id}" class="result">${icon(id.split('/')[0],24)}<div><b>${esc(label)}</b><small>${esc(info)}</small></div></a>`):[];
- if(key)for(const t of tutorials){
+ if(key&&shown('resources'))for(const t of tutorials){
   if(norm('resources 학습자료 튜토리얼 실습서 '+t.title+' '+t.description).includes(key))
    results.push(ext(t.url,`${icon(t.icon,24)}<div><b>${esc(t.title)} ↗</b><small>학습자료 · ${esc(t.description)}</small></div>`,'result'));
  }
- const records=key?papers.filter(p=>norm(Object.values(p).join(' ')).includes(key)):[];
- $('#count').textContent=!key?'연구실 정보, 블로그, 학습자료, 논문을 함께 검색합니다.':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
+ const records=key&&shown('publication')?papers.filter(p=>norm(Object.values(p).join(' ')).includes(key)):[];
+ $('#count').textContent=!key?['연구실 정보',shown('blog')&&'블로그',shown('resources')&&'학습자료',shown('publication')&&'논문'].filter(Boolean).join(', ')+' 검색':results.length+records.length?'검색 결과 '+(results.length+records.length)+'건':'일치하는 결과가 없습니다. 다른 검색어를 입력해 보세요.';
  $('#results').innerHTML=results.join('')+'<div class="pubList">'+records.map(pubItem).join('')+'</div>';
 }
 
-const journal=makeJournal(posts,{esc,ext,heading});
+const journal=makeJournal(posts,{esc,ext,heading,series});
 const pages={home,members,research,publication,blog:journal.render,resources,link:links,contact,search,help};
 let trail=[],pos=-1,openedBy;
 function route(){
  const [id,sub]=location.hash.slice(1).split('/');
+ if(allSections.includes(id)&&!shown(id))return 'home';
  if(id==='blog')return journal.title(sub)?'blog/'+sub:'blog';
- return Object.hasOwn(pages,id)?id+(id==='research'&&topics.some(t=>t[0]===sub)?'/'+sub:''):'home';
+ return Object.hasOwn(pages,id)?id+(id==='research'&&topics.some(t=>t.id===sub)?'/'+sub:''):'home';
 }
 function openWin(){
  win.hidden=false;$('#running').hidden=false;$('#running').classList.add('on');
@@ -185,7 +210,7 @@ function maximize(){
 function render(){
  const path=route(),[id,sub]=path.split('/'),name=id==='research'?study.title:names[id];
  if(trail[pos]!==path){trail.splice(pos+1);trail.push(path);pos++}
- const detail=sub&&(id==='blog'?journal.title(sub):topics.find(t=>t[0]===sub)[1]);
+ const detail=sub&&(id==='blog'?journal.title(sub):topics.find(t=>t.id===sub).name);
  const suffix=id==='home'?'': ' \\ '+name+(detail?' \\ '+detail:'');
  const title='VITA LAB  -  '+(id==='home'?front.name:name);
  $('#caption').textContent=title;$('#running span').textContent=title;
@@ -198,7 +223,7 @@ function render(){
  if(failed.length){
   const note=document.createElement('p');
   note.className='info';note.setAttribute('role','alert');
-  note.textContent=failed.join(' · ')+' 목록을 불러오지 못했습니다. ';
+  note.textContent=failed.join(' · ')+' 데이터를 불러오지 못했습니다. ';
   const retry=document.createElement('button');
   retry.className='raised smallBtn';retry.textContent='새로고침';
   retry.onclick=()=>location.reload();note.append(retry);view.prepend(note);
@@ -223,11 +248,11 @@ function menu(button){
  const nav=sections.map(id=>item(names[id],id,id,true)).join('');
  const extra=item('킬리피쉬 수조','fish','tank')+item('검색','search','search',true)+item('도움말','page','help',true);
  const tankMenu=item('킬리피쉬 수조','fish','tank');
- const choices={start:nav+'<hr>'+extra,path:nav,go:nav,
- file:item('내 연구실','home','home',true)+item('검색','search','search',true)+'<hr>'+item('창 닫기','folder','close'),
+ const choices={start:(nav?nav+'<hr>':'')+extra,path:nav||extra,go:nav||extra,
+ file:(shown('home')?item('내 연구실','home','home',true):'')+item('검색','search','search',true)+'<hr>'+item('창 닫기','folder','close'),
  view:item(win.classList.contains('max')?'이전 크기로':'최대화','home','max')+item('최소화','folder','min')+'<hr>'+item(view.classList.contains('large')?'기본 글씨':'큰 글씨','page','size')+'<hr>'+tankMenu,
- fav:ext(root+'home',icon('home',18)+'연구실 홈페이지 ↗','listItem')+ext(scholar,icon('publication',18)+'Google Scholar ↗','listItem')+item('관련 사이트','link','link',true),
- help:item('사용 방법','page','help',true)+item('연락처','contact','contact',true)};
+ fav:ext(root+'home',icon('home',18)+'연구실 홈페이지 ↗','listItem')+ext(scholar,icon('publication',18)+'Google Scholar ↗','listItem')+(shown('link')?item('관련 사이트','link','link',true):''),
+ help:item('사용 방법','page','help',true)+(shown('contact')?item('연락처','contact','contact',true):'')};
  pop.innerHTML=choices[key];pop.classList.toggle('startpop',key==='start');pop.hidden=false;
  const r=button.getBoundingClientRect();
  pop.style.left=Math.max(1,Math.min(innerWidth-pop.offsetWidth-3,r.left))+'px';

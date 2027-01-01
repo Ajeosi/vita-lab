@@ -7,8 +7,10 @@
 .textSize .restore,#view.large .enlarge{display:none}
 #view.large .restore{display:inline}
 .columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.columns>.series:last-child:nth-child(odd){grid-column:1/-1}
 .aging{--tone:#075d58;--wash:#eaf8f5}
 .circuit{--tone:#373184;--wash:#f0f0fd}
+.extraSeries{--tone:#154978;--wash:#eaf3fc}
 .series h2{border-top:3px solid var(--tone);background:var(--wash);padding:11px 15px;color:var(--tone);font:bold 1em/1.6 var(--sm)}
 .retinaBlog .postRow{display:block;padding:18px 13px 17px;color:#17253a;text-decoration:none;border-bottom:1px dotted #778499}
 .postRow:is(:hover,:focus-visible){background:#f6f9fe}

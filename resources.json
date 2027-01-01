@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "title": "Heidelberg SPECTRALIS OCT 실습서",
+      "icon": "oct",
+      "description": "OCT 단면 영상에서 망막의 층별 구조를 살펴봅니다.",
+      "url": "https://retina-oct-lab-kr.lilaccashew.chatgpt.site",
+      "visible": true,
+      "button": "실습서 열기"
+    },
+    {
+      "title": "IHC · Fiji/ImageJ 형광 정량 실습",
+      "icon": "ihc",
+      "description": "DAPI, GFP, RFP 채널을 구분하고 관심 영역(ROI)을 지정해 형광 신호를 정량합니다.",
+      "url": "https://fiji-microscopy-lab-726.lilaccashew.chatgpt.site",
+      "visible": true,
+      "button": "실습서 열기"
+    }
+  ],
+  "note": "실습서를 선택하면 새 탭에서 열립니다."
+}

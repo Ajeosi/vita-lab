@@ -188,20 +188,22 @@ h1{font-size:24px}
 .guide{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:23px 12px;border-bottom:1px dashed #a6adbe;color:var(--ink);text-decoration:none}
 .guide:hover,.guide:focus-visible{background:#f1f6ff}
 .guideText strong{display:block;color:var(--navy);font:bold 17px/1.55 var(--sm);margin-bottom:6px}
-.guideText span{line-height:1.7}
-.openGuide{padding:9px 14px;white-space:nowrap;font:14px var(--sm)}
+.guideText span{line-height:1.7;white-space:pre-line}
+.openGuide{padding:9px 14px;max-width:16em;white-space:normal;font:14px var(--sm)}
 .guide:active .openGuide{box-shadow:var(--down)}
 #view.large .guideText strong{font-size:19px}
 @container(max-width:680px){
  .guide{grid-template-columns:auto 1fr;gap:10px 13px;padding:16px 0;align-items:start}
  .guide svg{width:48px;height:auto}
  .guideText strong{font-size:15px}
- .openGuide{grid-column:2;justify-self:start}
+ .openGuide{grid-column:2;justify-self:start;max-width:100%}
 }
 .lead{margin:6px 0 17px;font:16px/1.65 var(--type)}
 .lead,.detail p,.detail h2{white-space:pre-line}
 .intro:has(+.choices){margin-bottom:17px}
 .choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.choices:has(>.choice:only-child){grid-template-columns:minmax(0,1fr)}
+.choices:has(>.choice:nth-child(2):last-child),.choices:has(>.choice:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .choice{width:100%;padding:12px 14px;min-height:70px;gap:13px;text-align:left;background:#e3e5e7;box-shadow:inset 1px 1px white,inset -1px -1px #999da8,0 0 0 1px #abb0ba,1px 1px 0 1px #494a54}
 .choice:hover,.choice[aria-current]{background:#dae8ff}
 .choice:active,.choice[aria-current]{box-shadow:var(--down)}
@@ -240,7 +242,7 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
 .field{flex:1;min-width:0;height:34px}
 .contactBox{padding:15px 0 8px;display:grid;gap:18px;grid-template-columns:110px 1fr}
 .contactBox dt{font:bold 15px var(--sm);color:var(--navy)}
-.contactBox dd{margin:0}
+.contactBox dd{margin:0;min-width:0;white-space:pre-line}
 .contactBox small{display:block;margin-top:8px;line-height:1.6}
 .info{margin:16px 0;color:#30446b}
 #view.large .sheet{font-size:18px}
@@ -307,6 +309,7 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
 @container(max-width:510px){
  .intro{display:grid;grid-template-columns:minmax(0,1fr) fit-content(43%)}.intro span{padding:0;border:0;display:block;font:13px var(--sm)}
  .homeLinks{grid-column:2;grid-row:1/3}
+ .intro:not(:has(.homeLinks)){grid-template-columns:minmax(0,1fr)}
  .choices{gap:8px}.choice{align-items:center;justify-content:center;min-height:85px}
  .choice strong{font-size:14px;margin:0}
  .choice small{display:none}

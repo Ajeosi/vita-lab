@@ -24,7 +24,7 @@ content:
       - name: intro
         label: 연구실 소개
         type: text
-        description: 수조 아래의 소개 글입니다. 비우면 이 문단이 사라집니다. 세 연구 분야의 이름은 왼쪽 연구 분야 메뉴에서 수정하세요.
+        description: 수조 아래의 소개 글입니다. 비우면 이 문단이 사라집니다. 연구 분야의 이름은 왼쪽 연구 분야 메뉴에서 수정하세요.
       - name: bannerTitle
         label: 수조 위 제목
         type: string
@@ -44,36 +44,110 @@ content:
     fields:
       - {name: title, label: 페이지 제목, type: string, required: true}
       - {name: subtitle, label: 영문 제목, type: string}
-      - {name: intro, label: 연구 분야 소개, type: text, description: 세 분야 위에 표시됩니다. 비우면 이 문단이 사라집니다.}
-      - name: vision
-        label: 첫 번째 분야 · 눈 아이콘
+      - {name: intro, label: 연구 분야 소개, type: text, description: 분야 목록 위에 표시됩니다. 비우면 이 문단이 사라집니다.}
+      - name: topics
+        label: 분야 목록
         type: object
-        required: true
+        description: 추가하거나 순서를 바꾸면 첫 화면과 연구 분야에 함께 반영됩니다. 분야 수를 바꿀 때는 위 소개 글도 확인하세요.
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.name}'
         fields:
-          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
+          - {name: name, label: 분야명, type: string, required: true}
+          - {name: visible, label: 홈페이지에 표시, type: boolean, default: true}
+          - {name: icon, label: 아이콘, type: select, default: research, options: {values: [{value: vision, label: 눈}, {value: fish, label: 물고기}, {value: ai, label: 인공지능 칩}, {value: research, label: 현미경}, {value: oct, label: OCT 영상}, {value: ihc, label: 형광 영상}, {value: resources, label: 학습자료}, {value: publication, label: 논문}, {value: blog, label: 블로그}, {value: link, label: 링크}]}}
           - {name: english, label: 영문 분야명, type: string}
           - {name: question, label: 질문 또는 소제목, type: string}
           - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
-      - name: fish
-        label: 두 번째 분야 · 물고기 아이콘
-        type: object
-        required: true
-        fields:
-          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
-          - {name: english, label: 영문 분야명, type: string}
-          - {name: question, label: 질문 또는 소제목, type: string}
-          - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
-      - name: ai
-        label: 세 번째 분야 · 칩 아이콘
-        type: object
-        required: true
-        fields:
-          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
-          - {name: english, label: 영문 분야명, type: string}
-          - {name: question, label: 질문 또는 소제목, type: string}
-          - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
-      - {name: sourceLabel, label: 원문 링크 문구, type: string, required: true, description: 분야명 뒤에 붙는 문구입니다.}
+          - {name: url, label: 연결 주소, type: string, pattern: {regex: '^https://[^\s"<>]+$|^$', message: https로 시작하는 주소를 입력하세요.}}
+          - name: slug
+            label: 주소 끝부분
+            type: string
+            description: 새 분야는 비우면 분야명이 주소에 쓰입니다. 공유한 주소를 유지하려면 기존 값은 그대로 두세요. 복제한 경우 중복되지 않게 바꾸세요.
+            pattern:
+              regex: '^[a-z0-9]+(-[a-z0-9]+)*$|^$'
+              message: 영문 소문자와 숫자를 쓰고 단어 사이는 붙임표로 연결하세요.
+      - {name: sourceLabel, label: 원문 링크 문구, type: string, required: true, description: 연결 주소가 있는 분야에만 표시됩니다.}
       - {name: papersLink, label: 논문 목록 바로가기 문구, type: string, required: true}
+  - name: resources
+    label: 학습자료
+    type: file
+    path: resources.json
+    operations: {delete: false}
+    fields:
+      - name: items
+        label: 자료 목록
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.title}'
+        fields:
+          - {name: title, label: 자료 제목, type: string, required: true}
+          - {name: visible, label: 홈페이지에 표시, type: boolean, default: true}
+          - {name: description, label: 자료 설명, type: text}
+          - {name: url, label: 연결 주소, type: string, required: true, pattern: {regex: '^https://[^\s"<>]+$', message: https로 시작하는 주소를 입력하세요.}}
+          - {name: icon, label: 아이콘, type: select, default: research, options: {values: [{value: vision, label: 눈}, {value: fish, label: 물고기}, {value: ai, label: 인공지능 칩}, {value: research, label: 현미경}, {value: oct, label: OCT 영상}, {value: ihc, label: 형광 영상}, {value: resources, label: 학습자료}, {value: publication, label: 논문}, {value: blog, label: 블로그}, {value: link, label: 링크}]}}
+          - {name: button, label: 버튼 문구, type: string, default: 자료 열기}
+      - {name: note, label: 목록 아래 안내 문구, type: string}
+  - name: links
+    label: 관련 링크
+    type: file
+    path: links.json
+    operations: {delete: false}
+    fields:
+      - name: items
+        label: 사이트 목록
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.title}'
+        fields:
+          - {name: title, label: 사이트 이름, type: string, required: true}
+          - {name: url, label: 연결 주소, type: string, required: true, pattern: {regex: '^https://[^\s"<>]+$', message: https로 시작하는 주소를 입력하세요.}}
+          - {name: visible, label: 홈페이지에 표시, type: boolean, default: true}
+  - name: contact
+    label: 연락처
+    type: file
+    path: contact.json
+    operations: {delete: false}
+    fields:
+      - {name: lead, label: 연구책임자, type: string, description: 연구실 이름과 소속은 첫 화면에서 수정하세요. 비워 둔 항목은 표시되지 않습니다.}
+      - name: email
+        label: 이메일
+        type: string
+        pattern:
+          regex: '^[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$|^$'
+          message: 이메일 주소 하나를 입력하세요.
+      - {name: phone, label: 전화번호, type: string, description: 공개할 번호가 있을 때만 입력하세요.}
+      - {name: address, label: 주소, type: text}
+      - {name: addressEn, label: 영문 주소, type: text}
+      - {name: linkTitle, label: 하단 링크 이름, type: string, description: 연락처 아래 별도로 표시되는 링크입니다. 숨기려면 연결 주소를 비우세요.}
+      - {name: url, label: 연결 주소, type: string, pattern: {regex: '^https://[^\s"<>]+$|^$', message: https로 시작하는 주소를 입력하세요.}}
+  - name: menu
+    label: 홈페이지 메뉴
+    type: file
+    path: menu.json
+    operations: {delete: false}
+    fields:
+      - name: items
+        label: 메뉴 순서와 표시
+        description: 끌어서 순서를 바꾸거나 표시를 끄세요. 각 메뉴는 한 번씩 등록하세요. 내 연구실을 숨겨도 기본 첫 화면과 홈 버튼은 유지됩니다. 숨김은 자료를 비공개로 만드는 기능이 아닙니다.
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.page}'
+        fields:
+          - name: page
+            label: 연결할 화면
+            type: select
+            required: true
+            options:
+              values: [내 연구실, 구성원, 연구 분야, 논문, 망막 블로그, 학습자료, 관련 링크, 연락처]
+          - {name: visible, label: 홈페이지에 표시, type: boolean, default: true}
   - name: papers
     label: 논문
     type: file
@@ -162,6 +236,23 @@ content:
         description: 공개에 동의한 사진만 올리세요. 비워 두면 물고기 그림이 표시됩니다.
         options:
           media: portraits
+  - name: series
+    label: 블로그 연재
+    type: file
+    path: series.json
+    list: true
+    operations: {delete: false}
+    fields:
+      - {name: name, label: 연재 이름, type: string, required: true, description: 이 이름은 글 작성 시 선택 목록에 표시됩니다. 연재를 삭제하기 전 해당 글을 다른 연재로 옮기세요.}
+      - name: id
+        label: 연재 코드
+        type: string
+        required: true
+        description: 새 연재는 retina-news처럼 고유한 코드를 정하세요. 기존 코드는 유지하세요. aging과 circuit은 주간 자동 발행에 쓰입니다.
+        pattern:
+          regex: '^(?=.{1,80}$)[a-z0-9]+(-[a-z0-9]+)*$'
+          message: 영문 소문자와 숫자를 쓰고 단어 사이는 붙임표로 연결해 80자 이내로 입력하세요.
+      - {name: icon, label: 아이콘, type: select, default: research, options: {values: [{value: vision, label: 눈}, {value: fish, label: 물고기}, {value: ai, label: 인공지능 칩}, {value: research, label: 현미경}, {value: oct, label: OCT 영상}, {value: ihc, label: 형광 영상}, {value: resources, label: 학습자료}, {value: publication, label: 논문}, {value: blog, label: 블로그}, {value: link, label: 링크}]}}
   - name: blog
     label: 망막 블로그
     type: file
@@ -176,12 +267,14 @@ content:
         required: true
       - name: series
         label: 연재
-        type: select
+        type: reference
         required: true
+        description: 새 주제는 블로그 연재에서 먼저 저장한 뒤 여기에서 선택하세요.
         options:
-          values:
-            - {value: aging, label: 황반변성과 노화}
-            - {value: circuit, label: 망막 회로와 광유전학}
+          collection: series
+          value: '{id}'
+          label: '{fields.name}'
+          search: 'fields.name,id'
       - name: date
         label: 발행일
         type: string

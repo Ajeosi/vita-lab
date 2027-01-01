@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "title": "건국대학교 의생명과학연구원",
+      "url": "https://kibst.konkuk.ac.kr/main.do",
+      "visible": true
+    },
+    {
+      "title": "건국대학교병원 안과",
+      "url": "https://www.kuh.ac.kr/medical/dept/deptDoctor.do?dept_cd=000340",
+      "visible": true
+    },
+    {
+      "title": "KIST 인공시각 연구실",
+      "url": "https://imvisionlab.com/",
+      "visible": true
+    },
+    {
+      "title": "Google Scholar · 연구 논문",
+      "url": "https://scholar.google.com/citations?hl=ko&user=TGwUWhMAAAAJ&view_op=list_works&sortby=pubdate",
+      "visible": true
+    },
+    {
+      "title": "VITA LAB · Google Sites",
+      "url": "https://sites.google.com/view/retinaworld/home",
+      "visible": true
+    }
+  ]
+}
