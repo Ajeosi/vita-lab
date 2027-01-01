@@ -15,7 +15,14 @@ function normalizePost(row){
  return {series,slug,date,title:clean(row.title),summary:clean(row.summary),sections,sources};
 }
 
-function makeJournal(data,{esc,ext,heading,series}){
+// Stable public links work independently of the laboratory desktop and its hash routes.
+function readerLink(slug=''){
+ const base='/vita-lab/blog/';
+ if(!slug)return base;
+ return base+(['aging-start','circuit-start'].includes(slug)?slug+'/':'?post='+encodeURIComponent(slug));
+}
+
+function makeJournal(data,{esc,ext,heading,series,reader=false}){
  const defaults=[
   {id:'aging',name:'황반변성과 노화',icon:'fish'},
   {id:'circuit',name:'망막 회로와 광유전학',icon:'vision'}
@@ -39,7 +46,8 @@ function makeJournal(data,{esc,ext,heading,series}){
  const tone=id=>hasFigure(id)?id:'extraSeries';
  const find=slug=>posts.find(p=>p.slug===slug);
  const isIntro=p=>p.slug===p.group.id+'-start';
- const link=p=>'#blog/'+p.slug;
+ const link=p=>reader?readerLink(p.slug):'#blog/'+p.slug;
+ const indexUrl=reader?readerLink():'#blog';
  const meta=p=>`<div class="postMeta"><span>${isIntro(p)?'첫 글':'연재'}</span><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time></div>`;
  const fontButton=`<button class="raised smallBtn textSize" data-act="size"><span class="enlarge">큰 글씨</span><span class="restore">기본 글씨</span></button>`;
  const note=`<p class="postNote">연구를 쉽게 풀어 쓴 글입니다. 개인에게 맞는 검사와 치료는 담당 안과 전문의와 상의하세요.</p>`;
@@ -75,7 +83,7 @@ function makeJournal(data,{esc,ext,heading,series}){
   });
   const next=posts.find(q=>q.group===p.group&&q!==p)||posts.find(q=>q!==p);
   return `<article class="retinaBlog reading ${tone(p.group.id)}">
-    <nav class="blogIntro"><a href="#blog">« 망막 블로그</a>${fontButton}</nav>
+    ${reader?'':`<nav class="blogIntro"><a href="#blog">« 망막 블로그</a>${fontButton}</nav>`}
     <header><div class="seriesName">${esc(p.group.name)}</div>
      <h1>${esc(p.title)}</h1>${meta(p)}<p class="takeaway">${esc(p.summary)}</p></header>
     ${p.sections.map(({heading,body},i)=>`<section class="prose"><h2>${esc(heading)}</h2>${body.split(/\n\s*\n/).map(t=>`<p>${cite(t)}</p>`).join('')}
@@ -84,10 +92,11 @@ function makeJournal(data,{esc,ext,heading,series}){
     <section class="bibliography"><h2>연구와 자료</h2><ol>${p.sources.map(s=>`<li>${s?ext(s.url,esc(s.label)+' ↗'):'출처 링크 확인 중'}</li>`).join('')}</ol></section>
     ${note}
     <footer>${next?`<span>함께 읽기 · ${esc(next.group.name)}</span><a href="${link(next)}">${esc(next.title)} »</a>`:''}
-      <a class="allPosts" href="#blog">« 전체 글 보기</a></footer></article>`;
+      <a class="allPosts" href="${indexUrl}">« 전체 글 보기</a></footer></article>`;
  }
  return {
   showIntro,
+  entries:()=>posts.slice(),
   labels:()=>[...groups.values()].map(g=>g.name),
   render:slug=>find(slug)?article(find(slug)):archive(),
   title:slug=>find(slug)?.title,

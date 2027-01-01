@@ -35,6 +35,10 @@
 
 ### 망막 블로그
 
+일반 독자에게는 [망막 블로그](https://ajeosi.github.io/vita-lab/blog/) 주소를 공유하세요. **주소 복사**는 현재 보고 있는 목록 또는 글의 주소를 복사합니다. 홈페이지의 수조 아래에는 발행일이 가장 최근인 두 글이 나옵니다.
+
+새 글은 기존처럼 `blog.json`에 저장합니다. GitHub Pages가 글 목록, [RSS](https://ajeosi.github.io/vita-lab/blog/feed.xml), [사이트맵](https://ajeosi.github.io/vita-lab/sitemap.xml)을 갱신합니다. 새 글은 `/vita-lab/blog/?post=글주소`에서 열리며 공유 시 앱에 따라 블로그 대표 정보가 나올 수 있습니다. 첫 두 글은 글별 미리보기 정보와 본문이 HTML에 포함된 개별 주소도 갖습니다. 홈페이지 메뉴에서 망막 블로그 표시를 끄면 목록과 구독 피드에서도 글이 숨겨집니다.
+
 [블로그 연재](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/series)에서 연재 이름, 고유 코드(예시 `retina-news`), 아이콘을 지정하고 저장하세요. [망막 블로그](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/blog)에서 새 글의 연재를 선택합니다. 목록이 갱신되지 않으면 저장한 뒤 새로고침하세요.
 
 연재 이름과 순서는 바꿀 수 있습니다. 연재 코드는 글을 연결하는 값이므로 유지하세요. 연재를 삭제하려면 먼저 글을 다른 연재로 옮기세요. 남아 있는 글은 홈페이지에서 마지막에 별도로 묶어 보여 줍니다. 매주 자동으로 글을 올리는 연재는 기존 `aging`과 `circuit` 두 개입니다.

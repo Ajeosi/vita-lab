@@ -11,6 +11,31 @@
 .aging{--tone:#075d58;--wash:#eaf8f5}
 .circuit{--tone:#373184;--wash:#f0f0fd}
 .extraSeries{--tone:#154978;--wash:#eaf3fc}
+.highlights{max-width:1160px;margin:0 auto;padding:16px 3.9% 0}
+.newsTitle{display:flex;align-items:center;gap:9px;color:#091765;text-decoration:none;border-bottom:2px solid #101575;padding-bottom:7px}
+.newsTitle h2{font:bold 20px/1.45 var(--sm)}
+.newsTitle span{font:bold 14px/1.5 var(--sm);color:#122f97;margin-left:auto;white-space:nowrap}
+.newsPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:11px}
+.newsStory{display:grid;grid-template-columns:25% 1fr;align-items:stretch;min-height:98px;color:#102446;text-decoration:none;background:var(--wash);box-shadow:inset 0 0 0 1px #1b387734}
+.newsStory:only-child{grid-column:1/-1}
+.newsArt{display:block;position:relative;overflow:hidden}
+.newsArt svg{position:absolute;width:100%;height:100%;inset:0}
+.newsStory>span+span{padding:10px 14px;align-self:center}
+.newsStory small{display:block;font:bold 13px/1.5 var(--sm);color:var(--tone);margin-bottom:4px}
+.newsStory strong{display:block;font:700 17px/1.45 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;letter-spacing:-.035em}
+.newsStory:is(:hover,:focus-visible) strong,.newsTitle:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:3px}
+.newsStory:is(:hover,:focus-visible){outline:2px solid var(--tone);outline-offset:-2px}
+#view.large .newsStory strong{font-size:20px}
+@container(max-width:740px){
+ .highlights{padding-top:12px}
+ .newsPair{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:8px}
+ .newsStory{grid-template-columns:clamp(68px,23%,120px) 1fr;min-height:79px}
+ .newsStory>span+span{padding:8px 10px}
+ .newsStory small{font-size:12px;margin-bottom:2px}
+ .newsStory strong{font-size:16px;line-height:1.44}
+ .newsTitle h2{font-size:18px}
+ .newsTitle span{font-size:13px}
+}
 .series h2{border-top:3px solid var(--tone);background:var(--wash);padding:11px 15px;color:var(--tone);font:bold 1em/1.6 var(--sm)}
 .retinaBlog .postRow{display:block;padding:18px 13px 17px;color:#17253a;text-decoration:none;border-bottom:1px dotted #778499}
 .postRow:is(:hover,:focus-visible){background:#f6f9fe}

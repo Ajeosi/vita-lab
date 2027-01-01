@@ -1,0 +1,5 @@
+{%- if post.slug == 'aging-start' or post.slug == 'circuit-start' -%}
+/vita-lab/blog/{{ post.slug }}/
+{%- else -%}
+/vita-lab/blog/?post={{ post.slug | uri_escape }}
+{%- endif -%}

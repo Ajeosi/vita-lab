@@ -1,0 +1,15 @@
+---
+layout: null
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+ <url><loc>https://ajeosi.github.io/vita-lab/</loc></url>
+{% assign switch = site.data.menu.items | where: 'page', '망막 블로그' | first %}
+{% if switch and switch.visible != false %}
+ <url><loc>https://ajeosi.github.io/vita-lab/blog/</loc></url>
+{% for post in site.data.blog %}
+ <url><loc>https://ajeosi.github.io{% include_relative _post-url.html %}</loc></url>
+{% endfor %}
+{% endif %}
+</urlset>

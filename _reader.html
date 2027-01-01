@@ -1,0 +1,125 @@
+{%- assign switch = site.data.menu.items | where: 'page', '망막 블로그' | first -%}
+{%- assign enabled = false -%}
+{%- if switch and switch.visible != false %}{% assign enabled = true %}{% endif -%}
+{%- assign entries = site.data.blog | reverse | sort: 'date' | reverse -%}
+{%- assign label = '망막 블로그' -%}
+{%- assign org = site.data.home.affiliation | append: ' ' | append: site.data.home.name -%}
+{%- assign intro = site.data.blog-intro.intro | strip -%}
+{%- assign description = intro | default: '황반변성, 눈의 노화, 망막 회로와 광유전학에 관한 연구를 쉽게 풀어 읽어 보세요.' -%}
+{%- assign canonical = 'https://ajeosi.github.io' | append: page.url -%}
+{%- if page.post_id and enabled -%}
+  {%- assign entry = entries | where: 'slug', page.post_id | first -%}
+{%- endif -%}
+{%- if entry -%}
+  {%- assign label = entry.title | append: ' | 망막 블로그' -%}
+  {%- assign description = entry.summary -%}
+{%- endif -%}
+<!doctype html>
+<html lang="ko" class="readerPage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ label | escape }} · {{ org | escape }}</title>
+<meta name="description" content="{{ description | escape }}">
+{% unless enabled %}<meta name="robots" content="noindex">{% endunless %}
+{% if page.post_id and entry == nil %}<meta name="robots" content="noindex">{% endif %}
+<meta name="theme-color" content="#006e71">
+<link rel="canonical" href="{{ canonical | escape }}">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:type" content="{% if entry %}article{% else %}website{% endif %}">
+<meta property="og:site_name" content="망막 블로그">
+<meta property="og:title" content="{{ label | escape }}">
+<meta property="og:description" content="{{ description | escape }}">
+<meta property="og:url" content="{{ canonical | escape }}">
+<meta property="og:image" content="https://ajeosi.github.io/vita-lab/blog-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="망막 블로그 · 킬리피쉬와 신경세포를 그린 픽셀 그림">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/rss+xml" title="망막 블로그" href="/vita-lab/blog/feed.xml">
+<link rel="stylesheet" href="/vita-lab/style.css?v=manage1">
+<link rel="stylesheet" href="/vita-lab/blog.css?v=reader1">
+<link rel="stylesheet" href="/vita-lab/reactions.css?v=1">
+<link rel="stylesheet" href="/vita-lab/reader.css?v=1">
+</head>
+<body class="readerBody" data-article="{{ page.post_id | escape }}" data-open="{{ enabled }}">
+<main class="readerWindow">
+ <div class="readerBar">
+   <a href="/vita-lab/blog/"><span data-pixel="blog"></span>Retina Blog</a>
+   <a class="labBack" href="/vita-lab/#home">연구실 홈 ↗</a>
+ </div>
+ <div id="view">
+  <header class="mast">
+   <div class="mastTop">
+    {% if page.post_id %}<a class="return" href="/vita-lab/blog/">« 망막 블로그</a>
+    {% else %}<h1><span data-pixel="blog"></span>망막 블로그</h1>{% endif %}
+    <div class="readerActions" hidden>
+     <button type="button" class="raised" id="larger" aria-pressed="false">큰 글씨</button>
+     <button type="button" class="raised" id="copy">주소 복사</button>
+     <button type="button" class="raised" id="share" hidden>공유</button>
+    </div>
+   </div>
+   <div id="shareStatus" role="status" aria-live="polite"></div>
+   <input id="manualCopy" aria-label="복사할 주소" type="text" readonly hidden>
+  </header>
+  <div id="stories">
+   {% if enabled == false %}
+    <p class="emptyNotice">현재 블로그를 운영하지 않습니다.</p>
+   {% elsif page.post_id %}
+    {% if entry %}
+     {% assign group = site.data.series | where: 'id', entry.series | first %}
+     <article class="retinaBlog reading {% if entry.series == 'aging' %}aging{% elsif entry.series == 'circuit' %}circuit{% else %}extraSeries{% endif %}">
+      <header><div class="seriesName">{{ group.name | default: entry.series | escape }}</div>
+       <h1>{{ entry.title | escape }}</h1>
+       <time datetime="{{ entry.date | escape }}">{{ entry.date | replace: '-', '.' | escape }}</time>
+       <p class="takeaway">{{ entry.summary | escape }}</p></header>
+      {% for section in entry.sections %}
+       <section class="prose"><h2>{{ section.heading | escape }}</h2><p>{{ section.body | escape | newline_to_br }}</p></section>
+      {% endfor %}
+      <section class="bibliography"><h2>연구와 자료</h2><ol>
+       {% for ref in entry.sources %}{% assign scheme = ref.url | slice: 0, 8 %}
+        <li>{% if scheme == 'https://' %}<a href="{{ ref.url | escape }}" target="_blank" rel="noopener noreferrer">{{ ref.label | escape }} ↗</a>{% else %}{{ ref.label | escape }}{% endif %}</li>
+       {% endfor %}
+      </ol></section>
+      <p class="postNote">연구를 쉽게 풀어 쓴 글입니다. 개인에게 맞는 검사와 치료는 담당 안과 전문의와 상의하세요.</p>
+      <footer><a href="/vita-lab/blog/">« 전체 글 보기</a></footer>
+     </article>
+    {% else %}
+     <p class="emptyNotice">글을 찾을 수 없습니다. <a href="/vita-lab/blog/">전체 글 보기 »</a></p>
+    {% endif %}
+   {% else %}
+    {% if intro != '' %}<p class="journalIntro">{{ intro | escape }}</p>{% endif %}
+    <nav class="topics" aria-label="연재 선택" hidden></nav>
+    <div class="storyList">
+     {% for post in entries %}
+      {% assign group = site.data.series | where: 'id', post.series | first %}
+      <a class="story {% if post.series == 'aging' %}aging{% elsif post.series == 'circuit' %}circuit{% else %}extraSeries{% endif %}"
+         data-series="{{ post.series | escape }}" href="{% include_relative _post-url.html %}">
+       <div class="storyArt" aria-hidden="true"></div>
+       <div class="storyContent">
+        <div class="byline"><strong>{{ group.name | default: post.series | escape }}</strong><time datetime="{{ post.date | escape }}">{{ post.date | replace: '-', '.' | escape }}</time></div>
+        <h2>{{ post.title | escape }}</h2>
+        <p>{{ post.summary | escape }}</p>
+        <span>글 읽기 »</span>
+       </div>
+      </a>
+     {% else %}
+      <p class="emptyNotice">아직 등록된 글이 없습니다.</p>
+     {% endfor %}
+    </div>
+    <p class="postNote">연구를 쉽게 풀어 쓴 글입니다. 개인에게 맞는 검사와 치료는 담당 안과 전문의와 상의하세요.</p>
+   {% endif %}
+  </div>
+  <footer class="readerFoot"><a href="/vita-lab/#home">{{ org | escape }}</a>
+   {% if enabled %}<a href="/vita-lab/blog/feed.xml" title="RSS 구독 주소">RSS 구독</a>{% endif %}
+  </footer>
+ </div>
+</main>
+<script src="/vita-lab/icons.js?v=blog1"></script>
+<script src="/vita-lab/retina-art.js?v=reader1"></script>
+<script src="/vita-lab/figures.js?v=blog1"></script>
+<script src="/vita-lab/blog.js?v=reader1"></script>
+<script src="/vita-lab/reactions.js?v=1"></script>
+<script src="/vita-lab/reader.js?v=1"></script>
+</body>
+</html>

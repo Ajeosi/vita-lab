@@ -1,0 +1,6 @@
+# Pages CMS and the weekly publisher already maintain these JSON files at the site root.
+data_dir: .
+url: https://ajeosi.github.io
+baseurl: /vita-lab
+title: VITA LAB
+lang: ko

@@ -48,10 +48,20 @@ function choices(sel=''){
  return `<div class="choices">${topics.map(t=>`<button class="choice row" data-go="research/${esc(t.id)}" ${sel===t.id?'aria-current="page"':''}>${icon(t.icon,40)}<span><strong>${esc(t.name)}</strong>${t.english?'<small lang="en">'+esc(t.english)+'</small>':''}</span></button>`).join('')}</div>`;
 }
 const lead=text=>text?`<p class="lead">${esc(text)}</p>`:'';
+function blogHighlights(){
+ if(!shown('blog'))return '';
+ const recent=journal.entries().slice(0,2);
+ return `<section class="highlights" aria-label="망막 블로그">
+  <a class="newsTitle" href="${readerLink()}">${icon('blog',25)}<h2>${esc(front.blogLink)}</h2><span>전체 글 보기 »</span></a>
+  <div class="newsPair">${recent.map(p=>`<a class="newsStory ${p.series==='circuit'?'circuit':p.series==='aging'?'aging':'extraSeries'}" href="${readerLink(p.slug)}">
+    <span class="newsArt">${retinaArt(p.series,true)}</span>
+    <span><small>${esc(p.group.name)}</small><strong>${esc(p.title)}</strong></span></a>`).join('')}</div>
+ </section>`;
+}
 function home(){
- const shortcuts=sections.filter(id=>id==='blog'||id==='resources').map(id=>
-  `<a class="row studyLink" href="#${id}">${icon(id,22)}${esc(id==='blog'?front.blogLink:front.resourcesLink)} »</a>`).join('');
+ const shortcuts=shown('resources')?`<a class="row studyLink" href="#resources">${icon('resources',22)}${esc(front.resourcesLink)} »</a>`:'';
  return `${banner()}
+ ${blogHighlights()}
  <section class="sheet landing"><div class="intro"><h1>${esc(front.name)}</h1><span>${esc(front.affiliation)}</span>
  ${shortcuts?`<nav class="homeLinks" aria-label="읽을거리">${shortcuts}</nav>`:''}</div>
  ${lead(front.intro)}
@@ -233,6 +243,9 @@ function render(){
  if(id==='search'){$('#query').oninput=lookup;lookup();$('#query').focus()}else view.focus({preventScroll:true});
 }
 function go(target){
+ if(shown('blog')&&target.split('/')[0]==='blog'){
+  location.assign(readerLink(target.split('/')[1]));return;
+ }
  if(target===route())render();else location.hash=target
 }
 function hidePop(){
@@ -346,6 +359,9 @@ quiet.addEventListener?.('change',e=>{paused=e.matches;syncPlayback()});
 window.addEventListener('pagehide',()=>{if(window.VitaTank)VitaTank.stop();painted=null});
 window.addEventListener('pageshow',syncPlayback);
 function showAddress(){
+ if(shown('blog')&&/^#blog(\/|$)/.test(location.hash)){
+  location.replace(readerLink(location.hash.split('/')[1]));return;
+ }
  hidePop();
  if(location.hash!=='#aquarium'&&tank.open)tank.close();
  render();if(location.hash==='#aquarium')expandTank();

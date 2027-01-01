@@ -1,0 +1,28 @@
+---
+layout: null
+permalink: /blog/feed.xml
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+<title>망막 블로그</title>
+<link>https://ajeosi.github.io/vita-lab/blog/</link>
+<atom:link href="https://ajeosi.github.io/vita-lab/blog/feed.xml" rel="self" type="application/rss+xml"/>
+<description>{{ site.data.home.affiliation | xml_escape }} {{ site.data.home.name | xml_escape }}의 망막 연구 이야기</description>
+<language>ko</language>
+{% assign switch = site.data.menu.items | where: 'page', '망막 블로그' | first %}
+{% if switch and switch.visible != false %}
+{% assign entries = site.data.blog | reverse | sort: 'date' | reverse %}
+{% for post in entries limit:40 %}
+{% capture link %}https://ajeosi.github.io{% include_relative _post-url.html %}{% endcapture %}
+<item>
+ <title>{{ post.title | xml_escape }}</title>
+ <link>{{ link | strip | xml_escape }}</link>
+ <guid>{{ link | strip | xml_escape }}</guid>
+ <description>{{ post.summary | xml_escape }}</description>
+ <pubDate>{{ post.date | date_to_rfc822 }}</pubDate>
+</item>
+{% endfor %}
+{% endif %}
+</channel>
+</rss>
