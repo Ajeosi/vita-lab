@@ -38,7 +38,32 @@ const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_
 const pm=p=>!p.id&&!p.doi?'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(p.eng):p.id?'https://pubmed.ncbi.nlm.nih.gov/'+p.id+'/':'https://doi.org/'+p.doi;
 papers.sort((a,b)=>b.date.localeCompare(a.date));
 all('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,+el.dataset.size||16));
-$('#icons').innerHTML=sections.map(id=>`<button class="shortcut" data-go="${id}">${icon(id)}<span>${names[id]}</span></button>`).join('');
+// Use the URL and visibility of the Retina Atlas entry in the links editor.
+const atlas=useful.find(a=>/^Retina Atlas\b/i.test(a.title));
+const launcher=sections.slice();
+if(atlas)launcher.splice(launcher.indexOf('home')+1,0,'atlas');
+function atlasLink(cls,size){
+ if(!atlas)return '';
+ const map=`<svg class="ico" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <path fill="#ffed8c" stroke="#101027" d="M1 13L11 9L21 13L30 9V27L21 31L11 27L1 31Z"/>
+  <path fill="#91e65c" d="M2 14L11 10V17L2 24ZM21 25L29 20V26L21 30Z"/>
+  <path fill="#edb44b" d="M11 10L21 14V30L11 26Z"/>
+  <path fill="none" stroke="#158fee" stroke-width="3" d="M2 27L10 21L17 25L30 15"/>
+  <path fill="#fa4a45" stroke="#101027" d="M15 1H22L26 5V12L19 23L11 12V5Z"/>
+  <path fill="#fff" d="M12 9L16 5H21L25 9L21 13H16Z"/>
+  <circle cx="18.5" cy="9" r="4" fill="#1cbfcc"/><circle cx="18.5" cy="9" r="2.5" fill="#101027"/>
+  <path fill="white" d="M17 6h2v2h-2z"/>
+ </svg>`;
+ const label=cls==='shortcut'?'<span style="color:#fff79b;font:bold 13px/1.5 var(--sm)">Retina Atlas</span>':'Retina Atlas ↗';
+ return `<a href="${esc(atlas.url)}" class="${cls}" title="${esc(atlas.title)} (새 창)" aria-label="Retina Atlas · 황반 노화와 첫 위축 연구 지도 (새 창)" target="_blank" rel="noopener noreferrer">${map}${label}</a>`;
+}
+const desktopIcons=$('#icons');
+desktopIcons.innerHTML=launcher.map(id=>id==='atlas'?atlasLink('shortcut',32):`<button class="shortcut" data-go="${id}">${icon(id)}<span>${names[id]}</span></button>`).join('');
+if(atlas){
+ const phone=matchMedia('(max-width:720px)');
+ const fit=()=>desktopIcons.style.gridTemplateRows=phone.matches?'':`repeat(${launcher.length},clamp(60px,calc((100% - ${2*(launcher.length-1)}px) / ${launcher.length}),98px))`;
+ phone.addEventListener('change',fit);fit();
+}
 function heading(id,en,detail=true,action=''){
  const title=id==='research'?study.title:id==='publication'?'논문 목록':names[id];
  return `<div class="subhead">${icon(id==='help'?'home':id,36)}<div>${en?'<small>'+esc(en)+'</small>':''}<h1>${esc(title)}</h1></div>${detail?ext(root+id,'Google Sites ↗'):action}</div>`
@@ -59,7 +84,7 @@ function blogHighlights(){
  </section>`;
 }
 function home(){
- const shortcuts=shown('resources')?`<a class="row studyLink" href="#resources">${icon('resources',22)}${esc(front.resourcesLink)} »</a>`:'';
+ const shortcuts=atlasLink('row studyLink',22)+(shown('resources')?`<a class="row studyLink" href="#resources">${icon('resources',22)}${esc(front.resourcesLink)} »</a>`:'');
  return `${banner()}
  ${blogHighlights()}
  <section class="sheet landing"><div class="intro"><h1>${esc(front.name)}</h1><span>${esc(front.affiliation)}</span>
@@ -258,7 +283,7 @@ function menu(button){
  hidePop();openedBy=button;button.setAttribute('aria-expanded','true');
  const key=button.dataset.menu;
  const item=(label,ico,action,isGo=false)=>`<button class="listItem" ${isGo?'data-go':'data-act'}="${action}">${icon(ico,key==='start'?26:18)}${label}</button>`;
- const nav=sections.map(id=>item(names[id],id,id,true)).join('');
+ const nav=launcher.map(id=>id==='atlas'?atlasLink('listItem',key==='start'?26:18):item(names[id],id,id,true)).join('');
  const extra=item('킬리피쉬 수조','fish','tank')+item('검색','search','search',true)+item('도움말','page','help',true);
  const tankMenu=item('킬리피쉬 수조','fish','tank');
  const choices={start:(nav?nav+'<hr>':'')+extra,path:nav||extra,go:nav||extra,
