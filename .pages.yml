@@ -8,6 +8,72 @@ media:
     maxsize: 8MB
 
 content:
+  - name: home
+    label: 첫 화면
+    type: file
+    path: home.json
+    operations:
+      delete: false
+    fields:
+      - name: name
+        label: 연구실 이름
+        type: string
+        required: true
+        description: 첫 화면 제목과 연락처에 표시됩니다.
+      - {name: affiliation, label: 소속, type: string, required: true}
+      - name: intro
+        label: 연구실 소개
+        type: text
+        description: 수조 아래의 소개 글입니다. 비우면 이 문단이 사라집니다. 세 연구 분야의 이름은 왼쪽 연구 분야 메뉴에서 수정하세요.
+      - name: bannerTitle
+        label: 수조 위 제목
+        type: string
+        required: true
+        description: VITA LAB을 입력하면 기존 로고가 보입니다. 다른 문구는 픽셀 글씨로 표시됩니다.
+      - {name: subtitle, label: 수조 위 부제, type: string, description: 비우면 수조 위에 제목만 표시됩니다.}
+      - {name: blogLink, label: 블로그 바로가기 문구, type: string, required: true}
+      - {name: resourcesLink, label: 학습자료 바로가기 문구, type: string, required: true}
+      - {name: recentHeading, label: 최근 논문 영역 제목, type: string, required: true, description: 실제 논문 제목은 왼쪽 논문 메뉴에서 수정하세요.}
+      - {name: papersLink, label: 논문 목록 바로가기 문구, type: string, required: true}
+  - name: research
+    label: 연구 분야
+    type: file
+    path: research.json
+    operations:
+      delete: false
+    fields:
+      - {name: title, label: 페이지 제목, type: string, required: true}
+      - {name: subtitle, label: 영문 제목, type: string}
+      - {name: intro, label: 연구 분야 소개, type: text, description: 세 분야 위에 표시됩니다. 비우면 이 문단이 사라집니다.}
+      - name: vision
+        label: 첫 번째 분야 · 눈 아이콘
+        type: object
+        required: true
+        fields:
+          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
+          - {name: english, label: 영문 분야명, type: string}
+          - {name: question, label: 질문 또는 소제목, type: string}
+          - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
+      - name: fish
+        label: 두 번째 분야 · 물고기 아이콘
+        type: object
+        required: true
+        fields:
+          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
+          - {name: english, label: 영문 분야명, type: string}
+          - {name: question, label: 질문 또는 소제목, type: string}
+          - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
+      - name: ai
+        label: 세 번째 분야 · 칩 아이콘
+        type: object
+        required: true
+        fields:
+          - {name: name, label: 분야명, type: string, required: true, description: 첫 화면과 연구 분야의 버튼에 함께 표시됩니다.}
+          - {name: english, label: 영문 분야명, type: string}
+          - {name: question, label: 질문 또는 소제목, type: string}
+          - {name: description, label: 연구 설명, type: text, description: 문단 사이에 빈 줄을 넣으세요.}
+      - {name: sourceLabel, label: 원문 링크 문구, type: string, required: true, description: 분야명 뒤에 붙는 문구입니다.}
+      - {name: papersLink, label: 논문 목록 바로가기 문구, type: string, required: true}
   - name: papers
     label: 논문
     type: file

@@ -5,10 +5,16 @@
 ## 다른 컴퓨터에서 편집하기
 
 1. 위의 웹 편집기를 열고 **Sign in with GitHub**로 로그인합니다. 프로젝트를 고르는 화면에서는 **Ajeosi/vita-lab**을 선택합니다.
-2. **논문**, **구성원**, **망막 블로그** 중 하나를 엽니다. 기존 항목을 펼쳐 수정하거나 **Add item**으로 새 항목을 추가합니다.
+2. 왼쪽에서 수정할 메뉴를 엽니다. **논문**, **구성원**, **망막 블로그**에서는 기존 항목을 펼쳐 수정하거나 **Add item**으로 새 항목을 추가합니다.
 3. **Save**를 누르면 저장 내역이 GitHub에 남고 홈페이지가 갱신됩니다. [변경 내역](https://github.com/Ajeosi/vita-lab/commits/main/)에서 저장을 확인할 수 있습니다. 배포에는 몇 분이 걸릴 수 있습니다.
 
 공용 컴퓨터에서는 작업을 마친 뒤 Pages CMS와 GitHub 양쪽에서 로그아웃하세요.
+
+### 첫 화면과 연구 분야
+
+- [첫 화면](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/home)에서 수조 위 제목과 부제, 연구실 이름과 소속, 소개, 바로가기 문구와 최근 논문 영역 제목을 수정합니다. 수조 위 제목에 `VITA LAB`을 입력하면 기존 로고가 보입니다. 이름과 소속은 연락처에도 반영됩니다.
+- [연구 분야](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/research)에서 페이지 제목과 소개를 수정합니다. 각 아이콘에 해당하는 항목을 펼치면 한글과 영문 분야명, 질문, 설명을 바꿀 수 있습니다. 분야명은 첫 화면의 버튼에도 함께 반영됩니다.
+- 연구실 소개나 연구 분야 소개를 비우고 저장하면 해당 문단이 사라집니다. 바로가기 문구를 바꿔도 연결 주소는 유지됩니다.
 
 ### 논문
 
@@ -28,4 +34,4 @@
 
 ## 관리 파일
 
-Pages CMS가 읽고 쓰는 파일은 `papers.json`, `members.json`, `blog.json`입니다. 사진은 `portraits/`에 저장하며 입력 양식은 `.pages.yml`에서 관리합니다. 기존 웹 편집기 주소는 로그인 안내 화면으로 연결됩니다.
+Pages CMS가 읽고 쓰는 파일은 `home.json`, `research.json`, `papers.json`, `members.json`, `blog.json`, `blog-intro.json`입니다. 사진은 `portraits/`에 저장하며 입력 양식은 `.pages.yml`에서 관리합니다. 기존 웹 편집기 주소는 로그인 안내 화면으로 연결됩니다.

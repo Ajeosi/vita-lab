@@ -157,7 +157,8 @@ svg.ico{display:block;flex-shrink:0;vertical-align:middle}img{image-rendering:pi
 #view::-webkit-scrollbar-track{background:#e9e9e9}
 #status{display:grid;grid-template-columns:1fr auto auto;gap:3px;margin-top:3px;font:12px/1.5 var(--sm)}
 #status>div,.tray{box-shadow:inset 1px 1px #858585,inset -1px -1px #fff;padding:3px 9px}
-#status>div:nth-child(2){min-width:132px}
+#status>div:nth-child(2){min-width:132px;max-width:42vw}
+#status>div:not(:last-child){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #status>div:last-child{padding-right:30px;position:relative}
 #status>div:last-child:after{content:"";position:absolute;right:2px;bottom:2px;width:13px;height:13px;background:repeating-linear-gradient(135deg,transparent 0 2px,#fff 2px 3px,#888 3px 4px);clip-path:polygon(100% 0,100% 100%,0 100%)}
 #task{position:fixed;bottom:0;left:0;width:100%;height:var(--task);padding:4px;gap:7px;background:var(--gray);box-shadow:inset 0 1px #ddd,inset 0 2px #fff;z-index:2}
@@ -181,8 +182,8 @@ svg.ico{display:block;flex-shrink:0;vertical-align:middle}img{image-rendering:pi
 h1,h2,h3{color:#070864;font:bold 20px/1.45 var(--sm)}
 h1{font-size:24px}
 .intro span{color:#364c67;line-height:1.2;border-left:1px solid #a2adbd;padding-left:14px}
-.homeLinks{display:flex;gap:4px 16px;margin-left:auto}
-.studyLink{font:bold 14px var(--sm);min-height:36px;white-space:nowrap}
+.homeLinks{display:flex;gap:4px 16px;margin-left:auto;max-width:100%}
+.studyLink{font:bold 14px/1.5 var(--sm);min-height:36px;min-width:0;overflow-wrap:anywhere}
 @container(max-width:620px){.homeLinks{flex-direction:column;gap:0}}
 .guide{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:23px 12px;border-bottom:1px dashed #a6adbe;color:var(--ink);text-decoration:none}
 .guide:hover,.guide:focus-visible{background:#f1f6ff}
@@ -198,11 +199,13 @@ h1{font-size:24px}
  .openGuide{grid-column:2;justify-self:start}
 }
 .lead{margin:6px 0 17px;font:16px/1.65 var(--type)}
-.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lead,.detail p,.detail h2{white-space:pre-line}
+.intro:has(+.choices){margin-bottom:17px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .choice{width:100%;padding:12px 14px;min-height:70px;gap:13px;text-align:left;background:#e3e5e7;box-shadow:inset 1px 1px white,inset -1px -1px #999da8,0 0 0 1px #abb0ba,1px 1px 0 1px #494a54}
 .choice:hover,.choice[aria-current]{background:#dae8ff}
 .choice:active,.choice[aria-current]{box-shadow:var(--down)}
-.choice>span{flex:1}
+.choice>span{flex:1;min-width:0;max-width:100%;overflow-wrap:anywhere}
 .choice strong{font:bold 16px var(--sm);display:block;margin-bottom:3px}
 .choice small{display:block;color:#344767;font:12px/1.35 var(--sm);letter-spacing:0}
 .choice:after{content:"";border:5px solid transparent;border-left:6px solid #17194d;margin-right:-4px}
@@ -302,7 +305,7 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
  #pop .listItem{padding:10px 12px}
 }
 @container(max-width:510px){
- .intro{display:grid;grid-template-columns:1fr auto}.intro span{padding:0;border:0;display:block;font:13px var(--sm)}
+ .intro{display:grid;grid-template-columns:minmax(0,1fr) fit-content(43%)}.intro span{padding:0;border:0;display:block;font:13px var(--sm)}
  .homeLinks{grid-column:2;grid-row:1/3}
  .choices{gap:8px}.choice{align-items:center;justify-content:center;min-height:85px}
  .choice strong{font-size:14px;margin:0}
@@ -323,7 +326,7 @@ select,.field{background:white;box-shadow:var(--well);padding:6px 10px}
 }
 
 @container(max-width:355px){
- .choice strong{font-size:12px;white-space:nowrap}
+ .choice strong{font-size:12px}
  .choice{padding-inline:1px}
 }
 @media(max-width:400px){.hideSmall{display:none!important}#tools .raised{padding-inline:7px}#menu button{padding-inline:3px}#address .ico{display:none}#status>div{font-size:11px}}
@@ -391,17 +394,20 @@ button.portrait:hover{outline:2px solid #143aab}
 
 
 /* Animated title banner */
-.hero{position:relative;isolation:isolate;height:clamp(184px,21.6cqw,272px);background:#075788;color:white;overflow:hidden}
+.hero{position:relative;isolation:isolate;min-height:clamp(184px,21.6cqw,272px);display:flex;align-items:center;background:#075788;color:white;overflow:hidden}
 .hero canvas,.hero:after{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
 .hero:after{content:"";pointer-events:none;z-index:0;background:linear-gradient(90deg,#061c5cbb,#0726618c 29%,#03234f40 46%,transparent 59%)}
-.sign{z-index:1;position:absolute;left:5.2%;width:43%;inset-block:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(9px,1cqw,16px)}
-.sign .word{width:87%;max-height:44%;object-fit:contain;object-position:left;filter:drop-shadow(2px 3px 0 #0414438c)}
+.sign{z-index:1;position:relative;left:5.2%;width:43%;padding:14px 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(9px,1cqw,16px)}
+.sign .word{width:87%;max-height:120px;object-fit:contain;object-position:left;filter:drop-shadow(2px 3px 0 #0414438c)}
+.sign:has(.bannerTitle) .word{display:none}
+.sign .bannerTitle{font:bold clamp(19px,5cqw,62px)/1.28 var(--sm);color:white;text-shadow:2px 3px 0 #031449,0 0 6px #062354}
+.sign>*{max-width:100%;overflow-wrap:anywhere}
 .sign p{padding-left:3px;font:clamp(13px,1.65cqw,21px)/1.45 var(--sm);text-shadow:1px 2px 0 #061840,1px 1px 0 #061840;text-wrap:balance;word-break:normal;letter-spacing:.01em}
 .aquaTools{position:absolute;z-index:2;display:flex;gap:4px;bottom:10px;right:10px}
 .aquaTools button{display:grid;place-items:center;color:#041e3e;width:30px;height:28px;background:#e2e4e6;opacity:.94}
 .aquaTools button:hover,.aquaTools button:focus-visible{background:white;opacity:1}
 @media(max-height:755px){
- @container(min-width:860px){.hero{height:clamp(165px,25vh,188px)}.sign{gap:8px}.sign .word{max-width:360px}.sign p{font-size:15px}}
+ @container(min-width:860px){.hero{min-height:clamp(165px,25vh,188px)}.sign{gap:8px}.sign .word{max-width:360px}.sign p{font-size:15px}}
 }
 #tank .aquaTools{top:clamp(14px,3vmin,38px);right:clamp(14px,3vmin,38px);bottom:auto}
 #tank .aquaTools button{height:32px;width:35px}
@@ -409,11 +415,11 @@ button.portrait:hover{outline:2px solid #143aab}
 #tank[open] .tankInfo{animation:none}
 @container(max-width:740px){
  .sign{width:45%;left:4%}.sign .word{width:96%}
- .hero{height:180px}
+ .hero{min-height:180px}
  .sign p{font-size:clamp(11px,2cqw,14px);letter-spacing:0}
 }
 @container(max-width:510px){
- .hero{height:174px}
+ .hero{min-height:174px}
  .hero:after{background:linear-gradient(90deg,#061c5cb8,#061c5c94 32%,transparent 65%)}
  .sign{left:3.6%;width:46%}
  .sign p{padding-left:1px;text-wrap:pretty;font-size:clamp(10px,3.15cqw,13px);line-height:1.5}
