@@ -6,7 +6,21 @@
  const ext=(url,label,cls='ext')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
  document.querySelectorAll('[data-pixel]').forEach(el=>{el.innerHTML=icon('blog',el.closest('h1')?48:23)});
  if(document.body.dataset.open!=='true')return;
- const canonical=$('link[rel="canonical"]'), status=$('#shareStatus'), manual=$('#manualCopy');
+ // The archive and posts added without HTML wrappers share the same initial HTML.
+ if(!document.body.dataset.article && slug){
+  const path=root+'blog/'+slug+'/';
+  if([...main.querySelectorAll('.story')].some(a=>a.getAttribute('href')===path)){
+   location.replace(path+location.hash);
+   return;
+  }
+ }
+ const canonical=$('link[rel="canonical"]')||document.createElement('link');
+ if(!canonical.rel){
+  canonical.rel='canonical';
+  canonical.href=slug?readerLink(slug):$('meta[property="og:url"]').content;
+  document.head.append(canonical);
+ }
+ const status=$('#shareStatus'), manual=$('#manualCopy');
  const larger=$('#larger');
  function setLarge(on){
   view.classList.toggle('large',on);
@@ -71,7 +85,6 @@
   if(!fixed){
    $('.mastTop h1').outerHTML=`<a class="return" href="${readerLink()}">« 망막 블로그</a>`;
    main.innerHTML='<p role="status">글을 불러오는 중입니다.</p>';
-   canonical.href=readerLink(slug);
   }
   try{
    const [rows,series]=await Promise.all([read('blog'),read('series').catch(()=>undefined)]);

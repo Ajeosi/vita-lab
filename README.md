@@ -37,7 +37,9 @@
 
 일반 독자에게는 [망막 블로그](https://ajeosi.github.io/vita-lab/blog/) 주소를 공유하세요. **주소 복사**는 현재 보고 있는 목록 또는 글의 주소를 복사합니다. 홈페이지의 수조 아래에는 발행일이 가장 최근인 두 글이 나옵니다.
 
-새 글은 기존처럼 `blog.json`에 저장합니다. GitHub Pages가 글 목록, [RSS](https://ajeosi.github.io/vita-lab/blog/feed.xml), [사이트맵](https://ajeosi.github.io/vita-lab/sitemap.xml)을 갱신합니다. 새 글은 `/vita-lab/blog/?post=글주소`에서 열리며 공유 시 앱에 따라 블로그 대표 정보가 나올 수 있습니다. 첫 두 글은 글별 미리보기 정보와 본문이 HTML에 포함된 개별 주소도 갖습니다. 홈페이지 메뉴에서 망막 블로그 표시를 끄면 목록과 구독 피드에서도 글이 숨겨집니다.
+새 글은 기존처럼 `blog.json`에 저장합니다. GitHub Pages가 글 목록, [RSS](https://ajeosi.github.io/vita-lab/blog/feed.xml), [사이트맵](https://ajeosi.github.io/vita-lab/sitemap.xml)을 갱신합니다. 첫 두 글과 자동 발행하는 주간 글은 본문이 포함된 `/vita-lab/blog/글주소/`에서 열립니다. 편집기에서 직접 추가한 글은 `/vita-lab/blog/?post=글주소`로 열립니다. 홈페이지 메뉴에서 망막 블로그 표시를 끄면 목록과 구독 피드에서도 글이 숨겨집니다.
+
+공개된 새 글은 [검색 알림 실행 내역](https://github.com/Ajeosi/vita-lab/actions/workflows/notify-search.yml)에서 확인할 수 있습니다. 새 주소와 피드를 확인한 뒤 Google WebSub에 RSS 변경을, 네이버 IndexNow에 블로그 목록과 새 글 주소를 알립니다. 검색 노출 시점은 검색엔진이 결정합니다. **Run workflow**는 발송 없이 공개 상태만 점검합니다. 전송 실패 시 해당 실행에서 **Re-run failed jobs**로 실패한 작업만 다시 시도하세요.
 
 [블로그 연재](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/series)에서 연재 이름, 고유 코드(예시 `retina-news`), 아이콘을 지정하고 저장하세요. [망막 블로그](https://app.pagescms.org/github/Ajeosi/vita-lab/main/file/blog)에서 새 글의 연재를 선택합니다. 목록이 갱신되지 않으면 저장한 뒤 새로고침하세요.
 

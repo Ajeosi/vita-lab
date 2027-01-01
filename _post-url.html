@@ -1,4 +1,5 @@
-{%- if post.slug == 'aging-start' or post.slug == 'circuit-start' -%}
+{%- assign article_page = site.pages | where: 'post_id', post.slug | first -%}
+{%- if article_page -%}
 /vita-lab/blog/{{ post.slug }}/
 {%- else -%}
 /vita-lab/blog/?post={{ post.slug | uri_escape }}

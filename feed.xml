@@ -8,6 +8,7 @@ permalink: /blog/feed.xml
 <title>망막 블로그</title>
 <link>https://ajeosi.github.io/vita-lab/blog/</link>
 <atom:link href="https://ajeosi.github.io/vita-lab/blog/feed.xml" rel="self" type="application/rss+xml"/>
+<atom:link href="https://pubsubhubbub.appspot.com/" rel="hub"/>
 <description>{{ site.data.home.affiliation | xml_escape }} {{ site.data.home.name | xml_escape }}의 망막 연구 이야기</description>
 <language>ko</language>
 {% assign switch = site.data.menu.items | where: 'page', '망막 블로그' | first %}

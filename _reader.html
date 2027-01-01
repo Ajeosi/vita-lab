@@ -24,7 +24,7 @@
 {% unless enabled %}<meta name="robots" content="noindex">{% endunless %}
 {% if page.post_id and entry == nil %}<meta name="robots" content="noindex">{% endif %}
 <meta name="theme-color" content="#006e71">
-<link rel="canonical" href="{{ canonical | escape }}">
+{% if page.post_id %}<link rel="canonical" href="{{ canonical | escape }}">{% endif %}
 <meta property="og:locale" content="ko_KR">
 <meta property="og:type" content="{% if entry %}article{% else %}website{% endif %}">
 <meta property="og:site_name" content="망막 블로그">
@@ -120,6 +120,6 @@
 <script src="/vita-lab/figures.js?v=blog1"></script>
 <script src="/vita-lab/blog.js?v=reader1"></script>
 <script src="/vita-lab/reactions.js?v=1"></script>
-<script src="/vita-lab/reader.js?v=1"></script>
+<script src="/vita-lab/reader.js?v=2"></script>
 </body>
 </html>
