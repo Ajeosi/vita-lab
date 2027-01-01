@@ -17,8 +17,8 @@ const pm=p=>!p.id&&!p.doi?'https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComp
 papers.sort((a,b)=>b.date.localeCompare(a.date));
 all('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon,+el.dataset.size||16));
 $('#icons').innerHTML=sections.map(id=>`<button class="shortcut" data-go="${id}">${icon(id)}<span>${names[id]}</span></button>`).join('');
-function heading(id,en,detail=true){
- return `<div class="subhead">${icon(id==='help'?'home':id,36)}<div><small>${en}</small><h1>${id==='publication'?'논문 목록':names[id]}</h1></div>${detail?ext(root+id,'Google Sites ↗'):''}</div>`
+function heading(id,en,detail=true,action=''){
+ return `<div class="subhead">${icon(id==='help'?'home':id,36)}<div><small>${en}</small><h1>${id==='publication'?'논문 목록':names[id]}</h1></div>${detail?ext(root+id,'Google Sites ↗'):action}</div>`
 }
 function choices(sel=''){
  return `<div class="choices">${topics.map(([id,ko,en])=>`<button class="choice row" data-go="research/${id}" ${sel===id?'aria-current="page"':''}>${icon(id,40)}<span><strong>${ko}</strong><small lang="en">${en}</small></span></button>`).join('')}</div>`;
@@ -172,6 +172,7 @@ function render(){
  $('#back').disabled=pos<1;$('#next').disabled=pos===trail.length-1;
  document.title=(id==='blog'&&detail?detail+' | ':'')+title+' | 건국대학교 의과대학';
  view.innerHTML=id==='home'?home():'<section class="sheet">'+pages[id](sub)+'</section>';
+ if(id==='blog'&&!sub)journal.showIntro(view.querySelector('[data-blog-intro]'));
  if(failed.length){
   const note=document.createElement('p');
   note.className='info';note.setAttribute('role','alert');

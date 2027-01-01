@@ -23,9 +23,21 @@ function makeJournal(data,{esc,ext,heading}){
  const meta=p=>`<div class="postMeta"><span>${isIntro(p)?'첫 글':'연재'}</span><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time></div>`;
  const fontButton=`<button class="raised smallBtn textSize" data-act="size"><span class="enlarge">큰 글씨</span><span class="restore">기본 글씨</span></button>`;
  const note=`<p class="postNote">연구를 쉽게 풀어 쓴 글입니다. 개인에게 맞는 검사와 치료는 담당 안과 전문의와 상의하세요.</p>`;
+ async function showIntro(element){
+  try{
+   const response=await fetch('./blog-intro.json',{cache:'no-cache'});
+   if(!response.ok)return;
+   const data=await response.json();
+   const intro=typeof data?.intro==='string'?data.intro.trim():'';
+   if(intro&&element.isConnected){
+    element.textContent=intro;
+    element.hidden=false;
+   }
+  }catch{ /* The optional introduction must not block the article list. */ }
+ }
  function archive(){
-  return heading('blog','Retina Blog',false)+`<div class="retinaBlog">
-   <div class="blogIntro"><p>환자와 가족이 궁금해하는 질문에서 출발해 망막 연구를 읽습니다.</p>${fontButton}</div>
+  return heading('blog','Retina Blog',false,fontButton)+`<div class="retinaBlog">
+   <p class="blogIntro" data-blog-intro hidden></p>
    <div class="columns">${Object.entries(seriesNames).map(([id,name])=>{
     const list=posts.filter(p=>p.series===id);
     const first=list.find(isIntro);
@@ -55,6 +67,7 @@ function makeJournal(data,{esc,ext,heading}){
       <a class="allPosts" href="#blog">« 전체 글 보기</a></footer></article>`;
  }
  return {
+  showIntro,
   render:slug=>find(slug)?article(find(slug)):archive(),
   title:slug=>find(slug)?.title,
   terms:()=>posts.map(p=>['blog/'+p.slug,p.title,'망막 블로그 · '+seriesNames[p.series]+' · '+p.date,

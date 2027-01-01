@@ -162,3 +162,14 @@ content:
             pattern:
               regex: '^https://[^\s"<>]+$'
               message: https로 시작하는 주소를 입력하세요.
+  - name: blogintro
+    label: 블로그 소개 문구
+    type: file
+    path: blog-intro.json
+    operations:
+      delete: false
+    fields:
+      - name: intro
+        label: 소개 문구
+        type: string
+        description: 망막 블로그 목록에서 제목 아래에 표시됩니다. 문구를 지우고 저장하면 이 줄이 사라집니다.
